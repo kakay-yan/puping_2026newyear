@@ -12,7 +12,7 @@
 html,body{height:100%}
 body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);
   background:radial-gradient(circle at 50% 30%,#fffaf0 0%,var(--paper) 60%,#eadcc0 100%);
-  user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none}
+  user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;text-wrap:balance}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;text-align:center}
 .screen.active{display:flex}
 h1{font-size:clamp(32px,5.4vw,64px);letter-spacing:.1em;line-height:1.35}
@@ -99,6 +99,7 @@ h1,.sub,.riddle .q{text-wrap:balance}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
 .found .ico{width:min(14vw,18vh);height:min(14vw,18vh)}
 .found .t1{color:var(--jade);font-weight:bold;font-size:clamp(18px,2.2vw,26px);margin-top:1vh}
+.found .t1,.found .t2{white-space:nowrap}
 .found .t2{color:#8a5a1c;font-weight:bold;font-size:clamp(28px,3.8vw,46px);letter-spacing:.08em}
 
 /* 工作人員模式 */
@@ -521,7 +522,7 @@ function wrong(id){
   thud();
   const d = hs(id); if (d) replay(d, "wrong");
   replay($("#riddle"), "shake");
-  $("#rA").textContent = "嗯……這個不是謎底，再想想看！";
+  $("#rA").textContent = "這個不是謎底，再想想！";
 }
 function bigCard(art, t1, name, ms = 1600){
   $("#fIco").innerHTML = ico(art); $("#fT1").textContent = t1; $("#fName").textContent = name;
@@ -551,7 +552,7 @@ function catchGoat(){
     goatSpot = n; const sp = GOAT_SPOTS[n];
     viewer.addHotSpot(spot("goat", sp.pitch, sp.yaw, "goat", "goat", "小羊"));
     setTimeout(() => goatSay(pick(GOAT_LINES.appear)), 100);
-    guide(`咩～小羊跑去別的地方躲了！（還要抓 ${GOAT_CATCH - goatHits} 次）`, 3000);
+    guide(`小羊跑去躲了！還要抓 ${GOAT_CATCH - goatHits} 次`, 3000);
   }, 1300);
 }
 function startIdleSay(){
@@ -617,7 +618,7 @@ function newGame(){
   gameStart = Date.now(); countStat("start");
   show("game");
   nextRiddle(); startIdleSay();
-  guide("用手指滑動畫面，或按「📱 轉動看」轉身找！", 5000);
+  guide("滑動畫面或轉動平板，開始找！", 5000);
   viewer.on("load", () => { if ("ontouchstart" in window && viewer.isOrientationSupported && viewer.isOrientationSupported()) setGyro(true); });
   resetIdle();
 }

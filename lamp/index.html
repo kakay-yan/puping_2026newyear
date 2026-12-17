@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>新春闖關・黑夜點燈</title>
+<link rel="stylesheet" href="../treasure/lib/pannellum.css">
+<script src="../treasure/lib/pannellum.js"></script>
+<style>
+:root{--gold:#c89b3c;--ink:#f6ead0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);
+  background:radial-gradient(circle at 50% 40%,#2c2340 0%,#141024 60%,#07060f 100%);
+  user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;text-wrap:balance}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;text-align:center}
+.screen.active{display:flex}
+h1{font-size:clamp(32px,5.4vw,64px);letter-spacing:.1em;line-height:1.35;color:#ffe08a;text-shadow:0 0 24px rgba(255,200,80,.5)}
+h1,.sub{text-wrap:balance}
+.sub{font-size:clamp(20px,2.6vw,32px);margin-top:1.5vh;color:#e8dcc4;line-height:1.8}
+.btn{margin-top:4vh;font-size:clamp(22px,3vw,36px);padding:.6em 2.2em;border:none;border-radius:999px;
+  background:linear-gradient(#f2c94c,#c08a24);color:#3a2408;font-weight:bold;letter-spacing:.15em;cursor:pointer;
+  box-shadow:0 6px 0 #8a6420,0 0 30px rgba(255,200,80,.45);font-family:inherit}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a6420}
+.btn.small{font-size:clamp(19px,2.2vw,27px);padding:.5em 1.6em;margin-top:2vh}
+.ico{display:inline-block;vertical-align:middle}
+.startlamps{display:flex;gap:2vw;margin-top:3vh}
+.startlamps .ico{width:min(8vw,11vh);height:min(8vw,11vh);animation:flick 2.4s ease-in-out infinite}
+.startlamps .ico:nth-child(2n){animation-delay:-1.2s}
+@keyframes flick{0%,100%{filter:drop-shadow(0 0 10px rgba(255,190,80,.8))}50%{filter:drop-shadow(0 0 22px rgba(255,210,110,1))}}
+
+/* 遊戲畫面 */
+#game{padding:0}
+#pano{position:absolute;inset:0}
+.dark{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%, rgba(6,4,16,0) 0, rgba(6,4,16,0) var(--r), rgba(6,4,16,var(--a)) calc(var(--r) + 45px));
+  transition:opacity 2.5s}
+.dark.gone{opacity:0}
+.goldwash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,215,120,.35),rgba(255,180,60,.12) 60%,rgba(255,160,40,0));
+  opacity:0;transition:opacity 2.5s}
+.goldwash.on{opacity:1}
+.hud{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:1.2vh 2vw;z-index:5;pointer-events:none}
+.hud.top{top:0}
+.hud.bottom{bottom:0;padding-bottom:1.8vh}
+.hud .title{color:#ffe08a;font-weight:bold;font-size:clamp(18px,2.4vw,30px);letter-spacing:.08em;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.hud .progress{color:#ffe08a;font-weight:bold;font-size:clamp(20px,2.6vw,32px);white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.slots{display:flex;gap:1vw;flex:1;justify-content:center}
+.slot{width:min(7vw,9.5vh);height:min(7vw,9.5vh);border-radius:50%;background:rgba(40,32,60,.8);border:2px solid rgba(255,224,138,.35);
+  display:flex;align-items:center;justify-content:center;transition:all .4s}
+.slot .ico{width:70%;height:70%;opacity:.35;filter:grayscale(1)}
+.slot.lit{background:rgba(255,236,180,.95);border-color:#ffe08a;box-shadow:0 0 18px rgba(255,210,110,.8)}
+.slot.lit .ico{opacity:1;filter:none}
+.tools{display:flex;gap:1vw;pointer-events:auto}
+.tool{font-family:inherit;font-size:clamp(16px,1.9vw,24px);font-weight:bold;padding:.45em 1em;border-radius:999px;border:2px solid #ffe08a;
+  background:rgba(30,24,48,.85);color:#ffe08a;cursor:pointer;white-space:nowrap}
+.tool.on{background:#f2c94c;color:#3a2408}
+.guide{position:absolute;left:50%;top:10vh;transform:translateX(-50%);z-index:6;background:rgba(30,24,48,.9);color:#ffe8b0;
+  border:2px solid #ffe08a;border-radius:999px;padding:.4em 1.4em;font-size:clamp(18px,2.3vw,30px);font-weight:bold;
+  white-space:nowrap;pointer-events:none;transition:opacity .5s}
+.guide.hide{opacity:0}
+
+/* 燈（360° 熱點） */
+.lamp{width:70px;height:70px;cursor:pointer;transition:opacity .15s}
+.lamp .ico{width:100%;height:100%;position:relative;z-index:1}
+.lamp.off{opacity:0}
+.lamp.off.seen{opacity:1}
+.lamp.blink{opacity:1!important;animation:blink .5s 3}
+@keyframes blink{50%{opacity:.15}}
+.lamp .halo{position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,215,120,.55) 0,rgba(255,180,70,.22) 35%,rgba(255,160,40,0) 70%);opacity:0;transition:opacity 1s}
+.lamp.on .halo{opacity:1;animation:halo 2.6s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.12)}}
+.lamp.on .ico{filter:drop-shadow(0 0 12px rgba(255,200,90,1))}
+.lamp.pop .ico{animation:lpop .6s}
+@keyframes lpop{40%{transform:scale(1.6)}}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff3b0;box-shadow:0 0 8px #ffd24a;pointer-events:none;z-index:2;animation:spark .9s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.staff .lamp{opacity:1!important;outline:3px dashed #00a0ff;outline-offset:4px}
+
+/* 全部點亮 */
+.allLit{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;text-align:center;display:none}
+.allLit.show{display:block;animation:rise 1.2s ease-out}
+@keyframes rise{from{opacity:0;transform:translate(-50%,-30%)}}
+.allLit .t1{white-space:nowrap;font-size:clamp(34px,5.6vw,70px);font-weight:bold;color:#fff6d0;letter-spacing:.12em;text-shadow:0 0 20px #ffb020,0 0 40px #ff9000,0 3px 6px rgba(0,0,0,.6)}
+.allLit .t2{white-space:nowrap;font-size:clamp(20px,2.6vw,34px);font-weight:bold;color:#fff;margin-top:1.5vh;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+
+/* 工作人員模式 */
+.crosshair{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;z-index:6;pointer-events:none;display:none}
+.crosshair::before,.crosshair::after{content:"";position:absolute;background:#00a0ff}
+.crosshair::before{left:19px;top:0;width:2px;height:40px}.crosshair::after{top:19px;left:0;height:2px;width:40px}
+.staffbox{position:absolute;left:2vw;bottom:14vh;z-index:8;background:rgba(0,40,80,.85);color:#fff;padding:10px 14px;border-radius:10px;font:15px/1.6 monospace;display:none;pointer-events:none;white-space:pre-line}
+.staff .crosshair,.staff .staffbox{display:block}
+.staff .dark{opacity:.35}
+
+/* 結束畫面 */
+.endlamps{display:flex;gap:1.4vw;margin:3vh 0 1vh;flex-wrap:wrap;justify-content:center}
+.endlamps .ico{width:min(6.5vw,9vh);height:min(6.5vw,9vh);filter:drop-shadow(0 0 10px rgba(255,200,90,.9))}
+.endtime{margin-top:1.5vh;font-size:clamp(20px,2.4vw,30px);font-weight:bold;color:#ffe08a}
+.stamp{font-size:clamp(26px,3.6vw,46px);color:#ff9a7a;font-weight:bold;letter-spacing:.1em;margin-top:2vh;text-wrap:balance}
+.countdown{margin-top:2vh;color:#a99c80;font-size:18px}
+.toast{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 22px;border-radius:10px;
+  font-size:20px;display:none;z-index:20;white-space:pre-line;text-align:center;line-height:1.6}
+.pnlm-load-box,.pnlm-about-msg{display:none!important}
+
+@media (max-width: 640px){
+  h1{font-size:8.4vw}.sub{font-size:4.6vw}.btn{font-size:6.4vw}
+  .startlamps .ico{width:12vw;height:12vw}
+  .hud.top .title{display:none}.hud.top{justify-content:flex-end}.hud .progress{font-size:5.4vw}
+  .hud.bottom{flex-wrap:wrap;row-gap:1.2vh;padding:1.2vh 3vw 2vh}
+  .slots{order:-1;flex-basis:100%;gap:1.6vw}.slot{width:9.6vw;height:9.6vw}
+  .tool{font-size:4.4vw}
+  .guide{white-space:normal;width:90vw;text-align:center;border-radius:18px;font-size:4.4vw}
+  .allLit .t1{font-size:9vw}.allLit .t2{font-size:4.8vw}
+  .endtime{font-size:4.8vw}.endlamps{gap:3vw;max-width:80vw}.endlamps .ico{width:12vw;height:12vw}
+  .stamp{font-size:6.4vw}.btn.small{font-size:5vw}
+}
+@media (max-height: 500px) and (min-width: 641px){
+  h1{font-size:8.5vh}.sub{font-size:4.6vh;margin-top:1vh;line-height:1.6}
+  .startlamps{margin-top:2vh}.startlamps .ico{width:12vh;height:12vh}.btn{font-size:6.4vh;margin-top:3vh}
+  .endtime{font-size:5vh}.endlamps{margin:2vh 0 .5vh}.endlamps .ico{width:10vh;height:10vh}
+  .stamp{font-size:6.6vh;margin-top:1.5vh}.btn.small{font-size:5vh;margin-top:1.5vh}.countdown{font-size:3.6vh;margin-top:1vh}
+}
+</style>
+</head>
+<body>
+
+<!-- 開始畫面 -->
+<section class="screen active" id="start">
+  <h1 id="startTitle"></h1>
+  <p class="sub">天黑了，大殿裡的燈還沒點亮……<br>拿起平板當手電筒，轉身找出 <span id="lampN"></span> 盞燈，<br>一起把大殿點亮吧！</p>
+  <div class="startlamps" id="startlamps"></div>
+  <button class="btn" id="playBtn">🔦 開始點燈</button>
+</section>
+
+<!-- 遊戲 -->
+<section class="screen" id="game">
+  <div id="pano"></div>
+  <div class="goldwash" id="goldwash"></div>
+  <div class="hud top">
+    <div class="title" id="gameTitle"></div>
+    <div class="progress" id="progress"></div>
+  </div>
+  <div class="guide hide" id="guide"></div>
+  <div class="allLit" id="allLit">
+    <div class="t1">✨ 大殿點亮了 ✨</div>
+    <div class="t2">願光明照亮每一個人，新年吉祥！</div>
+  </div>
+  <div class="crosshair"></div>
+  <div class="staffbox" id="staffbox"></div>
+  <div class="hud bottom">
+    <div class="tools"><button class="tool" id="hintBtn">💡 提示</button></div>
+    <div class="slots" id="slots"></div>
+    <div class="tools"><button class="tool" id="gyroBtn">📱 轉動看</button></div>
+  </div>
+</section>
+
+<!-- 結束 -->
+<section class="screen" id="end">
+  <h1>闖關成功！</h1>
+  <p class="sub">你們點亮了大殿所有的燈，<br>願這份光明，陪伴大家平安過新年！</p>
+  <div class="endtime" id="endtime"></div>
+  <div class="endlamps" id="endlamps"></div>
+  <div class="stamp">📮 請為自己蓋上<wbr>通關印章！</div>
+  <button class="btn small" id="againBtn">再玩一次</button>
+  <div class="countdown" id="countdown"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======== 燈的圖示（off = 還沒點亮，on = 點亮） ======== */
+const ART = {
+  lotus: on => `
+    ${on ? `<path d="M50 8 C58 18 58 26 50 31 C42 26 42 18 50 8Z" fill="#ffb020"/><path d="M50 15 C54 21 54 25 50 28 C46 25 46 21 50 15Z" fill="#fff1a8"/>` : ""}
+    <rect x="47" y="30" width="6" height="16" rx="2" fill="${on ? "#fff6e0" : "#9a9488"}"/>
+    <path d="M50 88 C28 84 12 68 14 50 C30 54 44 68 50 88Z" fill="${on ? "#f3a9b5" : "#6e6a74"}"/>
+    <path d="M50 88 C72 84 88 68 86 50 C70 54 56 68 50 88Z" fill="${on ? "#f3a9b5" : "#6e6a74"}"/>
+    <path d="M50 88 C32 74 28 54 36 40 C44 50 52 68 50 88Z" fill="${on ? "#ee8fa0" : "#5e5a66"}"/>
+    <path d="M50 88 C68 74 72 54 64 40 C56 50 48 68 50 88Z" fill="${on ? "#ee8fa0" : "#5e5a66"}"/>
+    <path d="M50 88 C42 72 42 54 50 44 C58 54 58 72 50 88Z" fill="${on ? "#f7c6cf" : "#7a7682"}"/>
+    <ellipse cx="50" cy="90" rx="30" ry="5" fill="${on ? "#7fae9a" : "#4a4f4c"}"/>`,
+  lantern: on => `
+    <line x1="50" y1="2" x2="50" y2="14" stroke="${on ? "#8a5a1c" : "#55504a"}" stroke-width="3"/>
+    <rect x="38" y="12" width="24" height="8" rx="2" fill="${on ? "#e0b65a" : "#6a6458"}"/>
+    <ellipse cx="50" cy="50" rx="32" ry="32" fill="${on ? "#e8452f" : "#5a3a38"}"/>
+    ${on ? `<ellipse cx="50" cy="50" rx="20" ry="24" fill="#ffb347" opacity=".75"/><ellipse cx="50" cy="50" rx="10" ry="14" fill="#fff1a8" opacity=".9"/>` : ""}
+    <path d="M50 18 Q28 50 50 82 M50 18 Q72 50 50 82" stroke="${on ? "#b8281a" : "#3e2a28"}" stroke-width="2.5" fill="none"/>
+    <rect x="38" y="80" width="24" height="7" rx="2" fill="${on ? "#e0b65a" : "#6a6458"}"/>
+    <path d="M44 87 L42 98 M50 87 V99 M56 87 L58 98" stroke="${on ? "#e0b65a" : "#6a6458"}" stroke-width="2.5"/>`
+};
+const ico = (art, on) => `<svg class="ico" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${ART[art](on)}</svg>`;
+
+/* ======== 可修改的設定 ======== */
+const TITLE    = "新春闖關【黑夜點燈】";
+const PANORAMA = "../treasure/images/pano.jpg";   // 360° 環景照片（2:1 比例），可和精舍尋寶共用
+// 燈的位置：pitch = 上下角度（正數往上），yaw = 左右角度（-180 ~ 180）
+// 換成實景照片後，按 E 進入工作人員模式（畫面會變亮），點畫面就能取得座標
+const LAMPS = [
+  {art:"lotus",   pitch:  4, yaw: -22},
+  {art:"lantern", pitch: 30, yaw:  45},
+  {art:"lotus",   pitch:-28, yaw: 118},
+  {art:"lantern", pitch: 22, yaw:-150},
+  {art:"lotus",   pitch:  2, yaw: 160},
+  {art:"lantern", pitch: 34, yaw: -75},
+  {art:"lotus",   pitch:-34, yaw: -112},
+  {art:"lotus",   pitch:  6, yaw:  92}
+];
+const LIGHT_SIZE   = 0.22;  // 手電筒光圈大小（佔畫面短邊的比例）
+const IDLE_SECONDS = 150;
+const END_SECONDS  = 45;
+/* ============================ */
+
+const $ = s => document.querySelector(s);
+let viewer = null, lit = new Set(), gameStart = 0, idleTimer = null, endTimer = null, guideTimer = null, staff = false, gyro = false, raf = 0, dark = null;
+
+function toast(msg, ms = 3500){ const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", ms); }
+function guide(msg, ms = 3500){ const g = $("#guide"); g.textContent = msg; g.classList.remove("hide"); clearTimeout(guideTimer); if (ms) guideTimer = setTimeout(() => g.classList.add("hide"), ms); }
+const show = id => document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+
+/* ---- 音效（程式產生） ---- */
+let actx = null;
+function ac(){ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); return actx; }
+const NOTES = [523, 587, 659, 784, 880, 1046, 1175, 1318, 1568, 1760];   // 每點亮一盞，音就升高一點
+function chime(n){
+  try { const a = ac(), t = a.currentTime, f = NOTES[Math.min(n, NOTES.length - 1)];
+    [[f,.4,2.4],[f*2,.15,1.4],[f*3.01,.06,.8]].forEach(([fr,v,d]) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = fr;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .05); });
+  } catch(e) {}
+}
+function fanfare(){
+  try { const a = ac(), t = a.currentTime;
+    [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), s = t + i * .14;
+      o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.3, s + .01);
+      g.gain.exponentialRampToValueAtTime(.0001, s + 1.6); o.connect(g); g.connect(a.destination); o.start(s); o.stop(s + 1.7); });
+  } catch(e) {}
+}
+
+/* ---- 隱藏統計（Ctrl + Shift + S 查看） ---- */
+const STATS_KEY = "lamp_stats", today = () => new Date().toLocaleDateString("sv");
+function loadStats(){ try { return JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch(e) { return {}; } }
+function countStat(f){ try { const s = loadStats(), d = today(); s[d] = s[d] || {start:0, done:0}; s[d][f]++; localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch(e) {} }
+function showStats(){ const s = loadStats(), days = Object.keys(s).sort().reverse();
+  toast(days.length ? "📊 點燈紀錄（開始 / 通關）\n" + days.slice(0, 7).map(d => `${d}　${s[d].start} / ${s[d].done}`).join("\n") : "目前還沒有紀錄", 7000); }
+
+/* ---- 360° 環景 ---- */
+function buildViewer(){
+  if (viewer) { viewer.destroy(); viewer = null; }
+  viewer = pannellum.viewer("pano", {
+    type: "equirectangular", panorama: PANORAMA, autoLoad: true, showControls: false,
+    hfov: 95, minHfov: 60, maxHfov: 110, yaw: 0, pitch: 0,
+    hotSpots: LAMPS.map((l, i) => ({ id: "l" + i, pitch: l.pitch, yaw: l.yaw, cssClass: "lamp off",
+      createTooltipFunc: div => { div.innerHTML = `<div class="halo"></div>${ico(l.art, false)}`; div.dataset.idx = i; } }))
+  });
+  viewer.on("error", () => toast("找不到環景照片：" + PANORAMA));
+  viewer.on("load", () => {
+    // 黑幕放在環景畫面和燈之間：點亮的燈會穿過黑暗發光
+    const canvas = document.querySelector("#pano canvas");
+    dark = document.createElement("div"); dark.className = "dark";
+    canvas.insertAdjacentElement("afterend", dark);
+    updateDark();
+  });
+}
+const lampDiv = i => document.querySelector(`.lamp[data-idx="${i}"]`);
+function lightR(){ const m = Math.min(innerWidth, innerHeight); return m * (LIGHT_SIZE + 0.05 * lit.size / LAMPS.length * 4); }
+function updateDark(){
+  if (!dark) return;
+  dark.style.setProperty("--r", lightR() + "px");
+  dark.style.setProperty("--a", (0.985 - 0.3 * lit.size / LAMPS.length).toFixed(3));
+}
+// 每一格畫面：只有在手電筒光圈裡的燈才看得到
+function loop(){
+  raf = requestAnimationFrame(loop);
+  const cx = innerWidth / 2, cy = innerHeight / 2, r = lightR();
+  document.querySelectorAll(".lamp.off").forEach(el => {
+    const b = el.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy);
+    el.classList.toggle("seen", d < r);
+  });
+}
+
+// 點一下（不是拖曳）才算，而且燈要在光圈裡看得到
+let downAt = null;
+$("#pano").addEventListener("pointerdown", e => { downAt = {x: e.clientX, y: e.clientY, t: Date.now()}; }, true);
+$("#pano").addEventListener("pointerup", e => {
+  if (!downAt || !viewer) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), quick = Date.now() - downAt.t < 600;
+  downAt = null;
+  if (moved > 14 || !quick) return;
+  if (staff) { const [p, y] = viewer.mouseEventToCoords(e), txt = `pitch:${p.toFixed(0)}, yaw:${y.toFixed(0)}`; toast("📍 " + txt); try { navigator.clipboard.writeText(txt); } catch(_) {} return; }
+  let best = -1, bestD = 1e9;
+  document.querySelectorAll(".lamp.off.seen").forEach(el => {
+    const b = el.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY);
+    if (d < bestD) { bestD = d; best = +el.dataset.idx; }
+  });
+  if (best >= 0 && bestD < 75) light(best);
+}, true);
+
+function light(i){
+  lit.add(i); chime(lit.size - 1);
+  const el = lampDiv(i), l = LAMPS[i];
+  el.classList.remove("off", "seen", "blink"); el.classList.add("on", "pop");
+  el.querySelector(".ico").outerHTML = ico(l.art, true);
+  for (let k = 0; k < 12; k++) {   // 火花
+    const s = document.createElement("div"), a = k / 12 * Math.PI * 2, d = 50 + Math.random() * 40;
+    s.className = "spark"; s.style.left = "31px"; s.style.top = "31px";
+    s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+    el.appendChild(s); setTimeout(() => s.remove(), 950);
+  }
+  const slot = $("#slots").children[lit.size - 1]; slot.innerHTML = ico(l.art, true); slot.classList.add("lit");
+  $("#progress").textContent = `🪔 ${lit.size} / ${LAMPS.length}`;
+  updateDark();
+  if (lit.size === LAMPS.length) return allLit();
+  const left = LAMPS.length - lit.size;
+  guide(left <= 2 ? `只剩 ${left} 盞燈了！` : `點亮第 ${lit.size} 盞燈！`, 2500);
+}
+
+function allLit(){
+  fanfare(); setGyro(false);
+  if (dark) dark.classList.add("gone");
+  $("#goldwash").classList.add("on");
+  $("#guide").classList.add("hide");
+  $("#allLit").classList.add("show");
+  try { viewer.lookAt(5, viewer.getYaw() + 0, 110, 2500); } catch(e) {}
+  let spin = setInterval(() => { try { viewer.setYaw(viewer.getYaw() + .25, false); } catch(e) {} }, 16);
+  setTimeout(() => { clearInterval(spin); finish(); }, 5500);
+}
+
+/* ---- 提示 ---- */
+$("#hintBtn").onclick = () => {
+  if (!viewer) return;
+  const p = viewer.getPitch(), y = viewer.getYaw();
+  let best = -1, bestD = 1e9;
+  LAMPS.forEach((l, i) => { if (lit.has(i)) return; const d = Math.hypot(((l.yaw - y + 540) % 360) - 180, l.pitch - p); if (d < bestD) { bestD = d; best = i; } });
+  if (best < 0) return;
+  const l = LAMPS[best], dy = ((l.yaw - y + 540) % 360) - 180, dp = l.pitch - p;
+  let msg;
+  if (Math.abs(dy) > 25) msg = dy > 0 ? "👉 往右邊照照看！" : "👈 往左邊照照看！";
+  else if (Math.abs(dp) > 18) msg = dp > 0 ? "👆 往上面照照看！" : "👇 往下面照照看！";
+  else msg = "✨ 就在附近，看到閃一下的燈嗎？";
+  guide(msg, 4000);
+  const el = lampDiv(best); if (el) { el.classList.remove("blink"); void el.offsetWidth; el.classList.add("blink"); setTimeout(() => el.classList.remove("blink"), 1600); }
+};
+
+/* ---- 轉動平板 ---- */
+function setGyro(on){ gyro = on; $("#gyroBtn").classList.toggle("on", on); try { if (on) viewer.startOrientation(); else viewer.stopOrientation(); } catch(e) {} }
+$("#gyroBtn").onclick = () => {
+  if (!viewer || !viewer.isOrientationSupported || !viewer.isOrientationSupported()) { toast("這台裝置不支援轉動，請用手指滑動畫面"); return; }
+  setGyro(!gyro);
+};
+
+/* ---- 流程 ---- */
+function newGame(){
+  lit = new Set();
+  $("#progress").textContent = `🪔 0 / ${LAMPS.length}`;
+  $("#slots").innerHTML = LAMPS.map(l => `<div class="slot">${ico(l.art, false)}</div>`).join("");
+  $("#goldwash").classList.remove("on"); $("#allLit").classList.remove("show");
+  dark = null; buildViewer();
+  gameStart = Date.now(); countStat("start");
+  show("game");
+  cancelAnimationFrame(raf); loop();
+  guide("照照看，看到燈就點一下！", 5000);
+  viewer.on("load", () => { if ("ontouchstart" in window && viewer.isOrientationSupported && viewer.isOrientationSupported()) setGyro(true); });
+  resetIdle();
+}
+function finish(){
+  cancelAnimationFrame(raf); countStat("done");
+  const sec = Math.round((Date.now() - gameStart) / 1000);
+  $("#endtime").textContent = `⏱ 用了 ${Math.floor(sec / 60) ? Math.floor(sec / 60) + " 分 " : ""}${sec % 60} 秒點亮大殿`;
+  $("#endlamps").innerHTML = LAMPS.map(l => ico(l.art, true)).join("");
+  show("end");
+  let left = END_SECONDS; $("#countdown").textContent = `${left} 秒後回到開始畫面`;
+  clearInterval(endTimer);
+  endTimer = setInterval(() => { left--; $("#countdown").textContent = `${left} 秒後回到開始畫面`; if (left <= 0) goStart(); }, 1000);
+}
+function goStart(){
+  clearInterval(endTimer); clearTimeout(idleTimer); cancelAnimationFrame(raf);
+  if (viewer) { try { viewer.stopOrientation(); } catch(e) {} viewer.destroy(); viewer = null; }
+  gyro = false; $("#gyroBtn").classList.remove("on"); setStaff(false);
+  show("start");
+}
+function resetIdle(){ clearTimeout(idleTimer); if ($("#game").classList.contains("active")) idleTimer = setTimeout(goStart, IDLE_SECONDS * 1000); }
+
+$("#startTitle").textContent = TITLE; $("#gameTitle").textContent = "🪔 " + TITLE; $("#lampN").textContent = LAMPS.length;
+$("#startlamps").innerHTML = ["lantern", "lotus", "lantern", "lotus", "lantern"].map(a => ico(a, true)).join("");
+$("#playBtn").onclick = () => {
+  try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); } catch(e) {}
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") DeviceOrientationEvent.requestPermission().catch(() => {}); } catch(e) {}
+  chime(0); newGame();
+};
+$("#againBtn").onclick = () => { clearInterval(endTimer); newGame(); };
+document.addEventListener("pointerdown", resetIdle);
+document.addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("resize", updateDark);
+
+/* ---- 工作人員模式（按 E）：畫面變亮、顯示所有燈與座標 ---- */
+function setStaff(on){
+  staff = on; document.body.classList.toggle("staff", on);
+  clearInterval(setStaff._t);
+  if (on) setStaff._t = setInterval(() => { if (viewer) $("#staffbox").textContent =
+    `工作人員模式（再按 E 關閉）\n畫面中心 pitch:${viewer.getPitch().toFixed(0)}, yaw:${viewer.getYaw().toFixed(0)}\n點畫面任一處 → 顯示並複製座標`; }, 200);
+}
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.shiftKey && (e.key === "s" || e.key === "S")) { e.preventDefault(); showStats(); return; }
+  if (e.ctrlKey || e.metaKey) return;
+  if (e.key === "r" || e.key === "R") goStart();
+  if ((e.key === "e" || e.key === "E") && $("#game").classList.contains("active")) setStaff(!staff);
+});
+</script>
+</body>
+</html>
