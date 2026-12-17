@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* 從 LINE 打開時，自動改用手機的預設瀏覽器（Safari／Chrome），轉動和全螢幕才會正常 */
+(function(){ try {
+  if (/\bLine\//i.test(navigator.userAgent) && !/openExternalBrowser=1/.test(location.search)) {
+    const u = new URL(location.href); u.searchParams.set("openExternalBrowser", "1"); location.replace(u.toString());
+  }
+} catch(e) {} })();
+</script>
+
 <title>普平精舍・新春闖關</title>
 <link rel="stylesheet" href="fonts/lxgwwenkaitc-regular.css">
 <link rel="stylesheet" href="fonts/lxgwwenkaitc-bold.css">

@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>
+/* 從 LINE 打開時，自動改用手機的預設瀏覽器（Safari／Chrome），轉動和全螢幕才會正常 */
+(function(){ try {
+  if (/\bLine\//i.test(navigator.userAgent) && !/openExternalBrowser=1/.test(location.search)) {
+    const u = new URL(location.href); u.searchParams.set("openExternalBrowser", "1"); location.replace(u.toString());
+  }
+} catch(e) {} })();
+</script>
+
 <title>新春闖關・黑夜點燈</title>
 <link rel="stylesheet" href="../fonts/lxgwwenkaitc-regular.css">
 <link rel="stylesheet" href="../fonts/lxgwwenkaitc-bold.css">
@@ -16,8 +25,10 @@ body{font-family:"LXGW WenKai TC","Kaiti TC","STKaiti","DFKai-SB","標楷體",se
   background-color:var(--paper);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(ellipse at 50% 40%,rgba(255,252,240,.7),rgba(0,0,0,0) 70%);
-  user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;text-wrap:balance}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 5vw;text-align:center}
+  user-select:none;-webkit-user-select:none;overflow:hidden;text-wrap:balance}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:3vh 5vw;text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* 放得下就置中，放不下就從上面開始、可以往下滑 */
+.screen > :first-child{margin-top:auto}.screen > :last-child{margin-bottom:auto}
 .screen.active{display:flex}
 .kicker{font-size:clamp(20px,2.3vw,28px);color:var(--red);letter-spacing:.3em;margin-bottom:.6vh}
 h1{font-size:clamp(40px,6.4vw,78px);font-weight:700;letter-spacing:.12em;line-height:1.25;position:relative;display:inline-block}
@@ -84,7 +95,7 @@ h1{color:#f3e6c8}
 .startlamps .ico{width:min(7.4vw,10vh);height:min(7.4vw,10vh)}
 .startlamps .ico:nth-child(odd){transform:rotate(-4deg)} .startlamps .ico:nth-child(even){transform:rotate(3deg) translateY(6px)}
 
-#game{padding:0}
+#game{padding:0;overflow:hidden;touch-action:none}
 #pano{position:absolute;inset:0}
 .dark{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(circle at 50% 50%, rgba(6,4,16,0) 0, rgba(6,4,16,0) var(--r), rgba(6,4,16,var(--a)) calc(var(--r) + 45px));
@@ -107,7 +118,7 @@ h1{color:#f3e6c8}
 .guide{top:10vh;bottom:auto}
 
 /* 燈 */
-.lamp{width:70px;height:70px;cursor:pointer;transition:opacity .15s}
+.lamp{width:70px;height:70px;cursor:pointer;transition:opacity .15s;will-change:transform}
 .lamp .ico{width:100%;height:100%;position:relative;z-index:1}
 .lamp.off{opacity:0}
 .lamp.off.seen{opacity:1}
@@ -165,7 +176,7 @@ h1{color:#f3e6c8}
 <section class="screen active" id="start">
   <div class="kicker">新 春 闖 關</div>
   <h1><span id="startTitle"></span><span class="seal"><span>普</span><span>平</span></span></h1>
-  <p class="sub">天黑了，大殿的燈都還沒點。<br>拿平板當手電筒，把 <span id="lampN"></span> 盞燈找出來點亮吧！</p>
+  <p class="sub">天黑了，大殿的燈都還沒點。<br>拿平板當手電筒，<wbr>把 <span id="lampN"></span> 盞燈找出來點亮吧！</p>
   <div class="startlamps" id="startlamps"></div>
   <button class="btn" id="playBtn">開始點燈</button>
 </section>
@@ -205,6 +216,8 @@ h1{color:#f3e6c8}
 <div class="toast" id="toast"></div>
 
 <script>
+/* 手機效能：高解析度螢幕最多用 2 倍來畫 360° 畫面，轉動比較順 */
+try { const dpr = window.devicePixelRatio || 1; if (dpr > 2) Object.defineProperty(window, "devicePixelRatio", { get: () => 2, configurable: true }); } catch(e) {}
 /* ======== 燈的圖示（off = 還沒點亮，on = 點亮） ======== */
 const ART = {
   lotus: on => `
@@ -306,12 +319,20 @@ function updateDark(){
   dark.style.setProperty("--a", (0.985 - 0.3 * lit.size / LAMPS.length).toFixed(3));
 }
 // 每一格畫面：只有在手電筒光圈裡的燈才看得到
+// 用角度計算（不量畫面上的位置），手機轉動時比較順
+function angDist(p1, y1, p2, y2){
+  const r = Math.PI / 180, a = Math.sin(p1*r)*Math.sin(p2*r) + Math.cos(p1*r)*Math.cos(p2*r)*Math.cos((y1-y2)*r);
+  return Math.acos(Math.min(1, Math.max(-1, a))) / r;
+}
 function loop(){
   raf = requestAnimationFrame(loop);
-  const cx = innerWidth / 2, cy = innerHeight / 2, r = lightR();
-  document.querySelectorAll(".lamp.off").forEach(el => {
-    const b = el.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy);
-    el.classList.toggle("seen", d < r);
+  if (!viewer || !viewer.isLoaded || !viewer.isLoaded()) return;
+  const p = viewer.getPitch(), y = viewer.getYaw(), ang = lightR() / innerWidth * viewer.getHfov() * 0.95;
+  LAMPS.forEach((l, i) => {
+    if (lit.has(i)) return;
+    const el = lampDiv(i); if (!el) return;
+    const see = angDist(p, y, l.pitch, l.yaw) < ang;
+    if (see !== el.classList.contains("seen")) el.classList.toggle("seen", see);
   });
 }
 
