@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>新春闖關・精舍尋寶</title>
+<link rel="stylesheet" href="lib/pannellum.css">
+<script src="lib/pannellum.js"></script>
+<style>
+:root{--paper:#f6efdf;--ink:#4a3423;--gold:#c89b3c;--lotus:#d9828f;--jade:#5f8f7a;--red:#b8322a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);
+  background:radial-gradient(circle at 50% 30%,#fffaf0 0%,var(--paper) 60%,#eadcc0 100%);
+  user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;text-align:center}
+.screen.active{display:flex}
+h1{font-size:clamp(32px,5.4vw,64px);letter-spacing:.1em;line-height:1.35}
+h1,.sub{text-wrap:balance}
+.sub{font-size:clamp(20px,2.6vw,32px);margin-top:1.5vh;color:#7a5c40;line-height:1.8}
+.btn{margin-top:4vh;font-size:clamp(22px,3vw,36px);padding:.6em 2.2em;border:none;border-radius:999px;
+  background:linear-gradient(#e0b65a,#b8862b);color:#fff;font-weight:bold;letter-spacing:.15em;cursor:pointer;
+  box-shadow:0 6px 0 #8a6420,0 10px 20px rgba(0,0,0,.2);font-family:inherit}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a6420}
+.btn.small{font-size:clamp(19px,2.2vw,27px);padding:.5em 1.6em;margin-top:2vh}
+.ico{display:inline-block;vertical-align:middle}
+
+/* 開始畫面寶物預覽 */
+.preview{display:flex;gap:1.6vw;margin-top:3vh;flex-wrap:wrap;justify-content:center}
+.preview .ico{width:min(7vw,9vh);height:min(7vw,9vh)}
+
+/* 遊戲畫面 */
+#game{padding:0}
+#pano{position:absolute;inset:0}
+.hud{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:1.2vh 2vw;z-index:5;pointer-events:none}
+.hud.top{top:0;background:linear-gradient(rgba(60,40,20,.55),rgba(60,40,20,0))}
+.hud.bottom{bottom:0;background:linear-gradient(rgba(60,40,20,0),rgba(60,40,20,.6));padding-bottom:1.6vh}
+.hud .title{color:#fff;font-weight:bold;font-size:clamp(18px,2.4vw,30px);letter-spacing:.08em;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.hud .progress{color:#ffe08a;font-weight:bold;font-size:clamp(20px,2.6vw,32px);white-space:nowrap;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.slots{display:flex;gap:1vw;flex:1;justify-content:center}
+.slot{width:min(8.5vw,11vh);height:min(8.5vw,11vh);border-radius:50%;background:rgba(255,250,240,.85);border:3px solid rgba(255,255,255,.9);
+  display:flex;align-items:center;justify-content:center;transition:transform .3s}
+.slot .ico{width:72%;height:72%;filter:grayscale(1) brightness(1.15);opacity:.35;transition:all .4s}
+.slot.got{border-color:var(--gold);background:#fff8e1}
+.slot.got .ico{filter:none;opacity:1}
+.slot.pop{transform:scale(1.3)}
+.tools{display:flex;gap:1vw;pointer-events:auto}
+.tool{font-family:inherit;font-size:clamp(16px,1.9vw,24px);font-weight:bold;padding:.45em 1em;border-radius:999px;border:2px solid #fff;
+  background:rgba(255,250,240,.92);color:#6b4c33;cursor:pointer;white-space:nowrap}
+.tool.on{background:var(--gold);color:#fff}
+.guide{position:absolute;left:50%;top:13vh;transform:translateX(-50%);z-index:6;background:rgba(255,250,240,.94);color:#6b4c33;
+  border:3px solid var(--gold);border-radius:999px;padding:.4em 1.4em;font-size:clamp(18px,2.3vw,30px);font-weight:bold;
+  white-space:nowrap;pointer-events:none;transition:opacity .5s}
+.guide.hide{opacity:0}
+
+/* 寶物（360° 熱點） */
+.treasure{width:62px;height:62px;cursor:pointer}
+.treasure .ico{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.treasure.glow::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:5px solid #ffe08a;animation:ring 1s ease-out infinite}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+.treasure.got{animation:got .6s ease-out forwards;pointer-events:none}
+@keyframes got{50%{transform:scale(1.8)}to{transform:scale(2.2);opacity:0}}
+.staff .treasure{outline:3px dashed #00a0ff;outline-offset:4px}
+.staff .treasure::after{content:attr(data-name);position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#00a0ff;color:#fff;font-size:14px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+
+/* 找到時的大字 */
+.found{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;
+  background:rgba(255,250,240,.96);border:4px solid var(--gold);border-radius:24px;padding:2.5vh 4vw;display:none;text-align:center}
+.found.show{display:block;animation:pop .35s}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.found .ico{width:min(14vw,18vh);height:min(14vw,18vh)}
+.found .t1{color:var(--jade);font-weight:bold;font-size:clamp(18px,2.2vw,26px);margin-top:1vh}
+.found .t2{color:#8a5a1c;font-weight:bold;font-size:clamp(28px,3.8vw,46px);letter-spacing:.08em}
+
+/* 工作人員模式 */
+.crosshair{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;z-index:6;pointer-events:none;display:none}
+.crosshair::before,.crosshair::after{content:"";position:absolute;background:#00a0ff}
+.crosshair::before{left:19px;top:0;width:2px;height:40px}.crosshair::after{top:19px;left:0;height:2px;width:40px}
+.staffbox{position:absolute;left:2vw;top:9vh;z-index:8;background:rgba(0,40,80,.85);color:#fff;padding:10px 14px;border-radius:10px;font:15px/1.6 monospace;display:none;pointer-events:none}
+.staff .crosshair,.staff .staffbox{display:block}
+
+/* 結束畫面 */
+.endlist{display:flex;gap:1.4vw;margin:3vh 0 1vh;flex-wrap:wrap;justify-content:center}
+.endlist div{font-size:clamp(15px,1.7vw,22px);font-weight:bold;white-space:nowrap}
+.endlist .ico{display:block;margin:0 auto .5vh;width:min(7vw,9vh);height:min(7vw,9vh)}
+.endtime{margin-top:1.5vh;font-size:clamp(20px,2.4vw,30px);font-weight:bold;color:#8a5a1c}
+.stamp{font-size:clamp(26px,3.6vw,46px);color:#b03a2e;font-weight:bold;letter-spacing:.1em;margin-top:2vh}
+.countdown{margin-top:2vh;color:#9a8466;font-size:18px}
+.toast{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 22px;border-radius:10px;
+  font-size:20px;display:none;z-index:20;white-space:pre-line;text-align:center;line-height:1.6}
+.pnlm-load-box,.pnlm-about-msg{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- 開始畫面 -->
+<section class="screen active" id="start">
+  <div style="font-size:min(12vh,80px)">🧧</div>
+  <h1 id="startTitle"></h1>
+  <p class="sub">拿起平板，轉動身體看看四周，<br>找出藏在精舍裡的 8 個新春寶物！</p>
+  <div class="preview" id="preview"></div>
+  <button class="btn" id="playBtn">▶ 開始尋寶</button>
+</section>
+
+<!-- 遊戲 -->
+<section class="screen" id="game">
+  <div id="pano"></div>
+  <div class="hud top">
+    <div class="title" id="gameTitle"></div>
+    <div class="progress" id="progress"></div>
+  </div>
+  <div class="guide" id="guide"></div>
+  <div class="crosshair"></div>
+  <div class="staffbox" id="staffbox"></div>
+  <div class="found" id="found">
+    <div id="fIco"></div>
+    <div class="t1">✓ 找到了！</div>
+    <div class="t2" id="fName"></div>
+  </div>
+  <div class="hud bottom">
+    <div class="tools">
+      <button class="tool" id="hintBtn">💡 提示</button>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="tools">
+      <button class="tool" id="gyroBtn">📱 轉動看</button>
+    </div>
+  </div>
+</section>
+
+<!-- 結束 -->
+<section class="screen" id="end">
+  <div style="font-size:min(11vh,76px)">🪷✨🧧</div>
+  <h1>闖關成功！</h1>
+  <p class="sub">8 個新春寶物全部找到了，<br>祝福大家新年吉祥、平安喜樂！</p>
+  <div class="endtime" id="endtime"></div>
+  <div class="endlist" id="endlist"></div>
+  <div class="stamp">📮 請為自己蓋上通關印章！</div>
+  <button class="btn small" id="againBtn">再玩一次</button>
+  <div class="countdown" id="countdown"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======== 寶物圖示 ======== */
+const ART = {
+  lotus: `<path d="M50 84 C30 80 16 64 18 48 C32 52 44 64 50 84Z" fill="#f3a9b5"/><path d="M50 84 C70 80 84 64 82 48 C68 52 56 64 50 84Z" fill="#f3a9b5"/>
+    <path d="M50 84 C34 70 30 46 38 28 C46 40 52 62 50 84Z" fill="#ee8fa0"/><path d="M50 84 C66 70 70 46 62 28 C54 40 48 62 50 84Z" fill="#ee8fa0"/>
+    <path d="M50 84 C40 64 42 34 50 16 C58 34 60 64 50 84Z" fill="#f7c6cf" stroke="#d9828f" stroke-width="2"/>
+    <ellipse cx="50" cy="88" rx="30" ry="6" fill="#7fae9a"/>`,
+  bag: `<path d="M30 34 C18 52 18 86 50 90 C82 86 82 52 70 34Z" fill="#c0392b" stroke="#8a1f16" stroke-width="2.5"/>
+    <path d="M34 34 C38 24 44 18 50 18 C56 18 62 24 66 34Z" fill="#d94a3a"/>
+    <rect x="30" y="31" width="40" height="7" rx="3.5" fill="#e0b65a"/>
+    <circle cx="50" cy="62" r="15" fill="#e0b65a"/><text x="50" y="69" text-anchor="middle" font-size="20" font-weight="bold" fill="#8a1f16">福</text>`,
+  envelope: `<rect x="24" y="12" width="52" height="76" rx="6" fill="#d23a2c" stroke="#8a1f16" stroke-width="2.5"/>
+    <path d="M24 30 Q50 48 76 30" fill="none" stroke="#e0b65a" stroke-width="3"/>
+    <circle cx="50" cy="40" r="9" fill="#e0b65a"/><text x="50" y="74" text-anchor="middle" font-size="20" font-weight="bold" fill="#ffe08a">吉</text>`,
+  orange: `<circle cx="50" cy="56" r="32" fill="#f39c12" stroke="#c06a0a" stroke-width="2.5"/><circle cx="40" cy="46" r="7" fill="#f8c471" opacity=".8"/>
+    <path d="M50 26 C52 18 62 14 72 16 C68 26 58 28 50 26Z" fill="#4e9a5a"/><rect x="48" y="20" width="4" height="8" fill="#6b4423"/>
+    <rect x="38" y="58" width="24" height="16" rx="3" fill="#d23a2c"/><text x="50" y="71" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffe08a">大吉</text>`,
+  beads: `${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2-Math.PI/2;return `<circle cx="${50+28*Math.cos(a)}" cy="${44+28*Math.sin(a)}" r="6.5" fill="#8a5a2b" stroke="#5a3a1a" stroke-width="1.5"/>`}).join("")}
+    <circle cx="50" cy="76" r="8" fill="#c89b3c"/><path d="M44 82 L40 96 M50 84 V98 M56 82 L60 96" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round"/>`,
+  book: `<path d="M14 30 L50 38 L86 30 L86 82 L50 90 L14 82Z" fill="#f2deb0" stroke="#8a5a1c" stroke-width="2.5"/>
+    <path d="M50 38 V90" stroke="#8a5a1c" stroke-width="2.5"/>
+    <path d="M18 26 L50 34 L82 26 L82 32 L50 40 L18 32Z" fill="#d4a23a"/>
+    <path d="M22 46 L44 50 M22 56 L44 60 M22 66 L44 70 M56 50 L78 46 M56 60 L78 56 M56 70 L78 66" stroke="#b89060" stroke-width="2.5" stroke-linecap="round"/>`,
+  bell: `<rect x="46" y="8" width="8" height="18" rx="3" fill="#8a5a2b"/>
+    <path d="M28 70 C28 44 34 26 50 26 C66 26 72 44 72 70 L78 78 L22 78Z" fill="#e0b65a" stroke="#9a6a20" stroke-width="2.5"/>
+    <rect x="30" y="56" width="40" height="4" fill="#c89b3c"/><circle cx="50" cy="84" r="7" fill="#9a6a20"/>
+    <path d="M14 46 Q8 56 14 66 M86 46 Q92 56 86 66" stroke="#c89b3c" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  fu: `<rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)" fill="#d23a2c" stroke="#e0b65a" stroke-width="3.5"/>
+    <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="bold" fill="#1a1a1a" transform="rotate(180 50 51)">福</text>`
+};
+const ico = k => `<svg class="ico" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${ART[k]}</svg>`;
+
+/* ======== 可修改的設定 ======== */
+const TITLE      = "新春闖關【精舍尋寶】";
+const PANORAMA   = "images/pano.jpg";   // 360° 環景照片（2:1 比例）
+// 寶物位置：pitch = 上下角度（正數往上），yaw = 左右角度（-180 ~ 180）
+// 換成實景照片後，按 E 進入工作人員模式，點畫面就能取得新座標
+const ITEMS = [
+  {name:"蓮花",     art:"lotus",    pitch:  3,  yaw:  20},
+  {name:"福袋",     art:"bag",      pitch: 25,  yaw:-108},
+  {name:"紅包",     art:"envelope", pitch:-31,  yaw:  60},
+  {name:"大吉橘子", art:"orange",   pitch: -4,  yaw:  86},
+  {name:"念珠",     art:"beads",    pitch:-40,  yaw:-135},
+  {name:"經書",     art:"book",     pitch:  5,  yaw: 113},
+  {name:"小鈴鐺",   art:"bell",     pitch: 14,  yaw: -46},
+  {name:"福字",     art:"fu",       pitch: 12,  yaw: 168}
+];
+const IDLE_SECONDS = 120;  // 遊戲中多久沒人操作就回到開始畫面
+const END_SECONDS  = 40;   // 結束畫面停留秒數
+/* ============================ */
+
+const $ = s => document.querySelector(s);
+let viewer = null, got = new Set(), gameStart = 0, idleTimer = null, endTimer = null, guideTimer = null, staff = false, gyro = false;
+
+function toast(msg, ms = 3500){ const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", ms); }
+function guide(msg, ms = 4000){ const g = $("#guide"); g.textContent = msg; g.classList.remove("hide"); clearTimeout(guideTimer); if (ms) guideTimer = setTimeout(() => g.classList.add("hide"), ms); }
+const show = id => document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+
+/* ---- 答對「叮」 ---- */
+let actx = null;
+function ding(){
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime;
+    [[1046,.45,2.2],[1568,.25,1.4],[2887,.12,.8]].forEach(([f,v,d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + .05);
+    });
+  } catch(e) {}
+}
+
+/* ---- 隱藏統計（Ctrl + Shift + S 查看） ---- */
+const STATS_KEY = "treasure_stats", today = () => new Date().toLocaleDateString("sv");
+function loadStats(){ try { return JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch(e) { return {}; } }
+function countStat(f){ try { const s = loadStats(), d = today(); s[d] = s[d] || {start:0, done:0}; s[d][f]++; localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch(e) {} }
+function showStats(){ const s = loadStats(), days = Object.keys(s).sort().reverse();
+  toast(days.length ? "📊 尋寶紀錄（開始 / 通關）\n" + days.slice(0, 7).map(d => `${d}　${s[d].start} / ${s[d].done}`).join("\n") : "目前還沒有紀錄", 7000); }
+
+/* ---- 360° 環景 ---- */
+function hotspot(item, i){
+  return { id: "t" + i, pitch: item.pitch, yaw: item.yaw, cssClass: "treasure",
+    createTooltipFunc: div => { div.innerHTML = ico(item.art); div.dataset.name = item.name; div.dataset.idx = i; } };
+}
+function buildViewer(){
+  if (viewer) { viewer.destroy(); viewer = null; }
+  viewer = pannellum.viewer("pano", {
+    type: "equirectangular", panorama: PANORAMA, autoLoad: true, showControls: false,
+    hfov: 95, minHfov: 55, maxHfov: 110, yaw: 0, pitch: 0, compass: false,
+    hotSpots: ITEMS.map(hotspot)
+  });
+  viewer.on("error", () => toast("找不到環景照片：" + PANORAMA));
+}
+const hsDiv = i => document.querySelector(`.treasure[data-idx="${i}"]`);
+
+// 點一下（不是拖曳）才算：用角度判斷點到哪個寶物，範圍比圖示大一點，小朋友比較好點
+let downAt = null;
+$("#pano").addEventListener("pointerdown", e => { downAt = {x: e.clientX, y: e.clientY, t: Date.now()}; }, true);
+$("#pano").addEventListener("pointerup", e => {
+  if (!downAt || !viewer) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), quick = Date.now() - downAt.t < 600;
+  downAt = null;
+  if (moved > 14 || !quick) return;
+  const [p, y] = viewer.mouseEventToCoords(e);
+  if (staff) { const txt = `pitch:${p.toFixed(0)}, yaw:${y.toFixed(0)}`; toast("📍 " + txt); try { navigator.clipboard.writeText(txt); } catch(_) {} return; }
+  const tol = viewer.getHfov() * 0.06;
+  let best = -1, bestD = 1e9;
+  ITEMS.forEach((it, i) => { if (got.has(i)) return; const d = angDist(p, y, it.pitch, it.yaw); if (d < bestD) { bestD = d; best = i; } });
+  if (best >= 0 && bestD <= tol) collect(best);
+}, true);
+
+function angDist(p1, y1, p2, y2){
+  const r = Math.PI / 180, a = Math.sin(p1*r)*Math.sin(p2*r) + Math.cos(p1*r)*Math.cos(p2*r)*Math.cos((y1-y2)*r);
+  return Math.acos(Math.min(1, Math.max(-1, a))) / r;
+}
+
+function collect(i){
+  got.add(i); ding();
+  const it = ITEMS[i], d = hsDiv(i);
+  if (d) { d.classList.remove("glow"); d.classList.add("got"); }
+  setTimeout(() => { try { viewer.removeHotSpot("t" + i); } catch(e) {} }, 650);
+  const slot = $("#slots").children[i]; slot.classList.add("got", "pop"); setTimeout(() => slot.classList.remove("pop"), 300);
+  $("#progress").textContent = `已找到 ${got.size} / ${ITEMS.length}`;
+  $("#fIco").innerHTML = ico(it.art); $("#fName").textContent = it.name;
+  const f = $("#found"); f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
+  clearTimeout(f._h); f._h = setTimeout(() => f.classList.remove("show"), 1600);
+  if (got.size === ITEMS.length) setTimeout(finish, 1900);
+  else guide(got.size >= ITEMS.length - 2 ? `只剩 ${ITEMS.length - got.size} 個了，加油！` : "太棒了！繼續找找看～", 2500);
+}
+
+/* ---- 提示：告訴大家往哪邊轉，寶物會發光 ---- */
+$("#hintBtn").onclick = () => {
+  if (!viewer) return;
+  const p = viewer.getPitch(), y = viewer.getYaw();
+  let best = -1, bestD = 1e9;
+  ITEMS.forEach((it, i) => { if (got.has(i)) return; const d = angDist(p, y, it.pitch, it.yaw); if (d < bestD) { bestD = d; best = i; } });
+  if (best < 0) return;
+  const it = ITEMS[best], dy = ((it.yaw - y + 540) % 360) - 180, dp = it.pitch - p;
+  let msg;
+  if (Math.abs(dy) > 25) msg = dy > 0 ? "👉 往右邊轉，找找看！" : "👈 往左邊轉，找找看！";
+  else if (Math.abs(dp) > 18) msg = dp > 0 ? "👆 往上面看看！" : "👇 往下面看看！";
+  else msg = "✨ 就在畫面附近，發光的那個！";
+  guide(msg, 4500);
+  document.querySelectorAll(".treasure.glow").forEach(el => el.classList.remove("glow"));
+  const d = hsDiv(best); if (d) { d.classList.add("glow"); setTimeout(() => d.classList.remove("glow"), 6000); }
+};
+
+/* ---- 轉動平板看四周 ---- */
+function setGyro(on){
+  gyro = on; $("#gyroBtn").classList.toggle("on", on);
+  try { if (on) viewer.startOrientation(); else viewer.stopOrientation(); } catch(e) {}
+}
+$("#gyroBtn").onclick = () => {
+  if (!viewer || !viewer.isOrientationSupported || !viewer.isOrientationSupported()) { toast("這台裝置不支援轉動，請用手指滑動畫面看四周"); return; }
+  setGyro(!gyro);
+};
+
+/* ---- 流程 ---- */
+function newGame(){
+  got = new Set();
+  $("#progress").textContent = `已找到 0 / ${ITEMS.length}`;
+  $("#slots").innerHTML = ITEMS.map(it => `<div class="slot">${ico(it.art)}</div>`).join("");
+  buildViewer();
+  gameStart = Date.now(); countStat("start");
+  show("game");
+  guide("用手指滑動畫面，或按「📱 轉動看」轉身找寶物！", 6000);
+  viewer.on("load", () => { if (window.DeviceOrientationEvent && "ontouchstart" in window && viewer.isOrientationSupported && viewer.isOrientationSupported()) setGyro(true); });
+  resetIdle();
+}
+function finish(){
+  countStat("done"); setGyro(false);
+  const sec = Math.round((Date.now() - gameStart) / 1000);
+  $("#endtime").textContent = `⏱ 用了 ${Math.floor(sec / 60) ? Math.floor(sec / 60) + " 分 " : ""}${sec % 60} 秒完成尋寶`;
+  $("#endlist").innerHTML = ITEMS.map(it => `<div>${ico(it.art)}${it.name}</div>`).join("");
+  show("end");
+  let left = END_SECONDS; $("#countdown").textContent = `${left} 秒後回到開始畫面`;
+  clearInterval(endTimer);
+  endTimer = setInterval(() => { left--; $("#countdown").textContent = `${left} 秒後回到開始畫面`; if (left <= 0) goStart(); }, 1000);
+}
+function goStart(){
+  clearInterval(endTimer); clearTimeout(idleTimer);
+  if (viewer) { try { viewer.stopOrientation(); } catch(e) {} viewer.destroy(); viewer = null; }
+  gyro = false; $("#gyroBtn").classList.remove("on"); setStaff(false);
+  show("start");
+}
+function resetIdle(){ clearTimeout(idleTimer); if ($("#game").classList.contains("active")) idleTimer = setTimeout(goStart, IDLE_SECONDS * 1000); }
+
+$("#startTitle").textContent = TITLE; $("#gameTitle").textContent = "🧧 " + TITLE;
+$("#preview").innerHTML = ITEMS.map(it => ico(it.art)).join("");
+$("#playBtn").onclick = () => {
+  try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); } catch(e) {}
+  // iPad / iPhone 需要在按下按鈕時詢問「動作與方向」權限
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") DeviceOrientationEvent.requestPermission().catch(() => {}); } catch(e) {}
+  ding(); newGame();
+};
+$("#againBtn").onclick = () => { clearInterval(endTimer); newGame(); };
+document.addEventListener("pointerdown", resetIdle);
+document.addEventListener("contextmenu", e => e.preventDefault());
+
+/* ---- 工作人員模式（按 E）：顯示中心座標，點畫面取得寶物座標 ---- */
+function setStaff(on){
+  staff = on; document.body.classList.toggle("staff", on);
+  clearInterval(setStaff._t);
+  if (on) setStaff._t = setInterval(() => { if (viewer) $("#staffbox").textContent =
+    `工作人員模式（再按 E 關閉）\n畫面中心 pitch:${viewer.getPitch().toFixed(0)}, yaw:${viewer.getYaw().toFixed(0)}\n點畫面任一處 → 顯示並複製座標`; }, 200);
+}
+$("#staffbox").style.whiteSpace = "pre-line";
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.shiftKey && (e.key === "s" || e.key === "S")) { e.preventDefault(); showStats(); return; }
+  if (e.ctrlKey || e.metaKey) return;
+  if (e.key === "r" || e.key === "R") goStart();
+  if ((e.key === "e" || e.key === "E") && $("#game").classList.contains("active")) setStaff(!staff);
+});
+</script>
+</body>
+</html>
