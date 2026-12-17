@@ -114,6 +114,66 @@ h1,.sub,.riddle .q{text-wrap:balance}
 .toast{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 22px;border-radius:10px;
   font-size:20px;display:none;z-index:20;white-space:pre-line;text-align:center;line-height:1.6}
 .pnlm-load-box,.pnlm-about-msg{display:none!important}
+.endemo{font-size:min(10vh,70px)}
+.stamp{text-wrap:balance}
+
+/* ===== 手機直式 ===== */
+@media (max-width: 640px){
+  .screen{padding:3vh 5vw}
+  h1{font-size:8.4vw}
+  .sub{font-size:4.6vw}
+  .rules{flex-direction:column;gap:1.6vh;width:100%;margin-top:2.5vh}
+  .rules div{width:100%;display:flex;align-items:center;gap:4vw;text-align:left;white-space:normal;padding:1.6vh 4vw;font-size:4.2vw}
+  .rules b{font-size:5vw}
+  .rules .ico{width:15vw;height:15vw;margin:0;flex:none}
+  .rules .big{font-size:12vw;width:15vw;text-align:center;flex:none}
+  .btn{font-size:6.4vw;margin-top:3vh}
+  .hud.top .title{display:none}
+  .hud.top{justify-content:flex-end}
+  .hud .progress{font-size:5.4vw}
+  .hud.bottom{flex-wrap:wrap;row-gap:1.2vh;padding:1.2vh 3vw 2vh}
+  .slots{order:-1;flex-basis:100%;gap:1.6vw}
+  .slot{width:9.6vw;height:9.6vw;font-size:4.6vw;border-width:2px}
+  .tool{font-size:4.4vw}
+  .riddle{width:92vw;top:6.5vh;padding:1.2vh 4vw 1.4vh}
+  .riddle .tag{font-size:3.6vw}
+  .riddle .q{font-size:5.8vw}
+  .riddle .a{font-size:4.2vw}
+  .guide{white-space:normal;width:90vw;text-align:center;border-radius:18px;font-size:4.4vw;bottom:22vh}
+  .found{padding:2.5vh 6vw}
+  .found .ico{width:28vw;height:28vw}
+  .found .t1{font-size:4.6vw}.found .t2{font-size:7.4vw}
+  .endtime{font-size:4.8vw}
+  .badge{font-size:4.2vw}
+  .endlist{gap:2.5vh 4vw;max-width:90vw}
+  .endlist div{font-size:3.6vw;width:16vw}
+  .endlist .ico{width:12vw;height:12vw}
+  .stamp{font-size:6.4vw}
+  .btn.small{font-size:5vw}
+}
+/* ===== 手機橫式（畫面很矮） ===== */
+@media (max-height: 500px) and (min-width: 641px){
+  .screen{padding:2vh 4vw}
+  h1{font-size:8.5vh}
+  .sub{font-size:4.6vh;margin-top:1vh;line-height:1.6}
+  .rules{margin-top:2.5vh}
+  .rules div{padding:1.6vh 1.5vw;font-size:4vh}
+  .rules b{font-size:4.8vh}
+  .rules .ico{width:11vh;height:11vh;margin-bottom:.5vh}
+  .rules .big{font-size:10vh}
+  .btn{font-size:6.4vh;margin-top:3vh}
+  .riddle{top:11vh}
+  .endemo{font-size:9vh}
+  .endtime{font-size:5vh;margin-top:1vh}
+  .badge{font-size:4.4vh;margin-top:1vh}
+  .endlist{margin:2vh 0 .5vh}
+  .endlist div{font-size:3.8vh}
+  .endlist .ico{width:9vh;height:9vh}
+  .stamp{font-size:6.6vh;margin-top:1.5vh}
+  .btn.small{font-size:5vh;margin-top:1.5vh}
+  .countdown{margin-top:1vh;font-size:3.6vh}
+}
+
 </style>
 </head>
 <body>
@@ -123,9 +183,9 @@ h1,.sub,.riddle .q{text-wrap:balance}
   <h1 id="startTitle"></h1>
   <p class="sub">拿起平板，轉身看看精舍的四周，<br>全家一起動腦、一起找！</p>
   <div class="rules">
-    <div><span class="big">🏮</span><b>猜燈謎</b>每題猜一樣東西，<br>猜到了就去找！</div>
-    <div id="ruleGoat"><b>抓小羊</b>調皮小羊到處躲，<br>要抓到 3 次喔！</div>
-    <div id="ruleGold"><b>隱藏寶物</b>金色福袋藏起來，<br>眼力好才找得到！</div>
+    <div><span class="big">🏮</span><p><b>猜燈謎</b>每題猜一樣東西，<br>猜到了就去找！</p></div>
+    <div id="ruleGoat"><p><b>抓小羊</b>調皮小羊到處躲，<br>要抓到 3 次喔！</p></div>
+    <div id="ruleGold"><p><b>隱藏寶物</b>金色福袋藏起來，<br>眼力好才找得到！</p></div>
   </div>
   <button class="btn" id="playBtn">▶ 開始尋寶</button>
 </section>
@@ -162,13 +222,13 @@ h1,.sub,.riddle .q{text-wrap:balance}
 
 <!-- 結束 -->
 <section class="screen" id="end">
-  <div style="font-size:min(10vh,70px)">🏮🐑🏮</div>
+  <div class="endemo">🏮🐑🏮</div>
   <h1>闖關成功！</h1>
   <p class="sub">燈謎全部猜中，小羊也抓到了，<br>祝福大家羊年吉祥、平安喜樂！</p>
   <div class="endtime" id="endtime"></div>
   <div class="badge" id="badge"></div>
   <div class="endlist" id="endlist"></div>
-  <div class="stamp">📮 請為自己蓋上通關印章！</div>
+  <div class="stamp">📮 請為自己蓋上<wbr>通關印章！</div>
   <button class="btn small" id="againBtn">再玩一次</button>
   <div class="countdown" id="countdown"></div>
 </section>
