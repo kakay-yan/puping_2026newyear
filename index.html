@@ -3,30 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>普平精舍・新春闔家闖關</title>
+<title>普平精舍・新春闖關</title>
+<link rel="stylesheet" href="fonts/lxgwwenkaitc-regular.css">
+<link rel="stylesheet" href="fonts/lxgwwenkaitc-bold.css">
 <style>
+:root{--paper:#f3ead7;--paper-hi:#fbf6ea;--ink:#2b241e;--ink2:#5b4b3c;--red:#b5372b;--line:#cdbb98}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#4a3423;
-  background:radial-gradient(circle at 50% 30%,#fffaf0 0%,#f6efdf 60%,#eadcc0 100%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:4vh 4vw;text-align:center;text-wrap:balance}
-h1{font-size:clamp(32px,5.4vw,64px);letter-spacing:.1em}
-p{font-size:clamp(18px,2.4vw,28px);color:#7a5c40}
-.stages{display:flex;gap:3vw;flex-wrap:wrap;justify-content:center;margin-top:2vh}
-a.stage{display:block;min-width:min(70vw,320px);padding:3vh 3vw;border-radius:24px;background:#fffdf7;border:4px solid #c89b3c;
-  text-decoration:none;color:inherit;box-shadow:0 6px 0 #d9c39a,0 10px 20px rgba(0,0,0,.08)}
-a.stage:active{transform:translateY(4px);box-shadow:0 2px 0 #d9c39a}
-.stage .e{font-size:min(10vh,70px)}
-.stage .n{font-size:clamp(24px,3.2vw,38px);font-weight:bold;margin-top:1vh;letter-spacing:.08em}
+html{height:100%}body{min-height:100%}
+body{font-family:"LXGW WenKai TC","Kaiti TC","STKaiti","DFKai-SB","標楷體",serif;color:var(--ink);text-wrap:balance;
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6vh 6vw;text-align:center}
+.kicker{font-size:clamp(17px,2vw,24px);color:var(--red);letter-spacing:.3em}
+h1{font-size:clamp(42px,7vw,84px);font-weight:700;letter-spacing:.14em;margin-top:.4vh}
+.seal{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;width:1.15em;height:1.15em;margin-left:.2em;
+  font-size:.42em;line-height:1.05;background:var(--red);color:#f8ecd8;border-radius:3px;transform:rotate(6deg);letter-spacing:0;
+  box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px #f8ecd8}
+.seal span{font-size:.46em}
+.seal.one{font-size:.36em;width:1.5em;height:1.5em;font-weight:700}
+p{font-size:clamp(19px,2.4vw,28px);color:var(--ink2);margin-top:1.4vh;line-height:1.7}
+.stages{display:flex;gap:4vw;flex-wrap:wrap;justify-content:center;margin-top:5vh}
+a.stage{position:relative;display:block;width:min(72vw,300px);padding:3.4vh 2vw 3vh;text-decoration:none;color:inherit;
+  background:var(--paper-hi);border:2px solid var(--ink);border-radius:3px 6px 4px 5px;box-shadow:5px 5px 0 var(--ink)}
+a.stage:nth-child(1){transform:rotate(-1.5deg)} a.stage:nth-child(2){transform:rotate(1.2deg)}
+a.stage:active{box-shadow:2px 2px 0 var(--ink);translate:3px 3px}
+.stage .no{position:absolute;top:-16px;left:18px;background:var(--red);color:#f8ecd8;font-weight:700;font-size:clamp(15px,1.7vw,20px);padding:.1em .6em;border-radius:2px;transform:rotate(-5deg)}
+.stage .n{font-size:clamp(30px,3.8vw,44px);font-weight:700;letter-spacing:.12em}
+.stage .d{font-size:clamp(17px,1.9vw,22px);color:var(--ink2);margin-top:.8vh}
+.foot{margin-top:6vh;font-size:clamp(15px,1.6vw,19px);color:#8a7a66}
+@media (max-width: 640px){ .stages{gap:5vh} }
 </style>
 </head>
 <body>
-  <div style="font-size:min(12vh,80px)">🏮🪷🏮</div>
-  <h1>新春闔家闖關</h1>
-  <p>普平精舍・祝大家新年吉祥、平安喜樂</p>
+  <div class="kicker">普 平 精 舍</div>
+  <h1>新春闖關<span class="seal one">羊</span></h1>
+  <p>全家一起來，拿平板在大殿裡找一找、照一照。</p>
   <div class="stages">
-    <a class="stage" href="treasure/"><div class="e">🧧</div><div class="n">精舍尋寶</div></a>
-    <a class="stage" href="lamp/"><div class="e">🪔</div><div class="n">黑夜點燈</div></a>
+    <a class="stage" href="treasure/"><span class="no">尋寶</span><div class="n">精舍尋寶</div><div class="d">猜燈謎、抓小羊</div></a>
+    <a class="stage" href="lamp/"><span class="no">點燈</span><div class="n">黑夜點燈</div><div class="d">拿平板當手電筒</div></a>
   </div>
+  <div class="foot">玩完記得去蓋通關章喔</div>
 </body>
 </html>

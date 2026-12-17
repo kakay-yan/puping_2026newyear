@@ -4,210 +4,224 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>新春闖關・精舍尋寶</title>
+<link rel="stylesheet" href="../fonts/lxgwwenkaitc-regular.css">
+<link rel="stylesheet" href="../fonts/lxgwwenkaitc-bold.css">
 <link rel="stylesheet" href="lib/pannellum.css">
 <script src="lib/pannellum.js"></script>
 <style>
-:root{--paper:#f6efdf;--ink:#4a3423;--gold:#c89b3c;--lotus:#d9828f;--jade:#5f8f7a;--red:#b8322a}
+:root{--paper:#f3ead7;--paper-hi:#fbf6ea;--ink:#2b241e;--ink2:#5b4b3c;--ink3:#8a7a66;--red:#b5372b;--red-dk:#8c2a21;--line:#cdbb98}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);
-  background:radial-gradient(circle at 50% 30%,#fffaf0 0%,var(--paper) 60%,#eadcc0 100%);
+body{font-family:"LXGW WenKai TC","Kaiti TC","STKaiti","DFKai-SB","標楷體",serif;color:var(--ink);
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 40%,rgba(255,252,240,.7),rgba(0,0,0,0) 70%);
   user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;text-wrap:balance}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;text-align:center}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 5vw;text-align:center}
 .screen.active{display:flex}
-h1{font-size:clamp(32px,5.4vw,64px);letter-spacing:.1em;line-height:1.35}
-h1,.sub,.riddle .q{text-wrap:balance}
-.sub{font-size:clamp(20px,2.6vw,32px);margin-top:1.5vh;color:#7a5c40;line-height:1.8}
-.btn{margin-top:4vh;font-size:clamp(22px,3vw,36px);padding:.6em 2.2em;border:none;border-radius:999px;
-  background:linear-gradient(#e0b65a,#b8862b);color:#fff;font-weight:bold;letter-spacing:.15em;cursor:pointer;
-  box-shadow:0 6px 0 #8a6420,0 10px 20px rgba(0,0,0,.2);font-family:inherit}
-.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a6420}
-.btn.small{font-size:clamp(19px,2.2vw,27px);padding:.5em 1.6em;margin-top:2vh}
+.kicker{font-size:clamp(17px,2vw,24px);color:var(--red);letter-spacing:.3em;margin-bottom:.6vh}
+h1{font-size:clamp(40px,6.4vw,78px);font-weight:700;letter-spacing:.12em;line-height:1.25;position:relative;display:inline-block}
+.seal{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;
+  width:1.15em;height:1.15em;margin-left:.25em;font-size:.42em;line-height:1;background:var(--red);color:#f8ecd8;border-radius:3px;
+  transform:rotate(6deg);letter-spacing:0;font-weight:700;box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px #f8ecd8}
+.seal span{font-size:.46em;line-height:1.05}
+.sub{font-size:clamp(20px,2.5vw,30px);margin-top:1.6vh;color:var(--ink2);line-height:1.75;max-width:46em}
+.btn{margin-top:4vh;font-family:inherit;font-size:clamp(24px,3vw,36px);font-weight:700;letter-spacing:.3em;padding:.42em 1.6em .42em 1.9em;
+  background:var(--red);color:#fbf1e0;border:none;border-radius:4px 7px 5px 6px;cursor:pointer;
+  box-shadow:4px 4px 0 var(--ink);transform:rotate(-1deg)}
+.btn:active{transform:rotate(-1deg) translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.small{font-size:clamp(20px,2.3vw,28px);margin-top:2.2vh}
 .ico{display:inline-block;vertical-align:middle}
-.rules{display:flex;gap:3vw;margin-top:3vh;justify-content:center;flex-wrap:wrap}
-.rules div{background:#fffdf7;border:3px solid #e2d3b5;border-radius:18px;padding:2vh 1.5vw;width:min(26vw,280px);white-space:nowrap;font-size:clamp(16px,1.9vw,23px);line-height:1.6}
-.rules b{display:block;font-size:clamp(19px,2.3vw,28px);color:#8a5a1c;margin-bottom:.5vh}
-.rules .ico{width:min(8vw,11vh);height:min(8vw,11vh);display:block;margin:0 auto 1vh}
-.rules .big{font-size:min(8vw,11vh);line-height:1.15;display:block}
-
-/* 遊戲畫面 */
-#game{padding:0}
-#pano{position:absolute;inset:0}
-.hud{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:1.2vh 2vw;z-index:5;pointer-events:none}
-.hud.top{top:0;background:linear-gradient(rgba(60,40,20,.55),rgba(60,40,20,0))}
-.hud.bottom{bottom:0;background:linear-gradient(rgba(60,40,20,0),rgba(60,40,20,.6));padding-bottom:1.6vh}
-.hud .title{color:#fff;font-weight:bold;font-size:clamp(18px,2.4vw,30px);letter-spacing:.08em;text-shadow:0 2px 4px rgba(0,0,0,.4)}
-.counters{display:flex;gap:2vw}
-.hud .progress{color:#ffe08a;font-weight:bold;font-size:clamp(20px,2.5vw,32px);white-space:nowrap;text-shadow:0 2px 4px rgba(0,0,0,.4)}
-.slots{display:flex;gap:.9vw;flex:1;justify-content:center}
-.slot{width:min(7.6vw,10vh);height:min(7.6vw,10vh);border-radius:50%;background:rgba(255,250,240,.85);border:3px solid rgba(255,255,255,.9);
-  display:flex;align-items:center;justify-content:center;transition:transform .3s;font-size:min(4vw,5.5vh);font-weight:bold;color:#c9b28d}
-.slot .ico{width:72%;height:72%}
-.slot.now{border-color:#ffe08a;box-shadow:0 0 0 4px rgba(255,224,138,.6)}
-.slot.got{border-color:var(--gold);background:#fff8e1}
-.slot.pop{transform:scale(1.3)}
-.tools{display:flex;gap:1vw;pointer-events:auto}
-.tool{font-family:inherit;font-size:clamp(16px,1.9vw,24px);font-weight:bold;padding:.45em 1em;border-radius:999px;border:2px solid #fff;
-  background:rgba(255,250,240,.92);color:#6b4c33;cursor:pointer;white-space:nowrap}
-.tool.on{background:var(--gold);color:#fff}
-
-/* 燈謎卡 */
-.riddle{position:absolute;left:50%;top:9vh;transform:translateX(-50%);z-index:6;width:min(70vw,760px);
-  background:rgba(255,250,240,.96);border:4px solid var(--red);border-radius:22px;padding:1.4vh 2.5vw 1.6vh;text-align:center;pointer-events:none;
-  box-shadow:0 8px 20px rgba(0,0,0,.2)}
-.riddle .tag{display:inline-block;background:var(--red);color:#ffe08a;font-weight:bold;border-radius:999px;padding:.1em 1em;font-size:clamp(15px,1.7vw,21px);letter-spacing:.1em}
-.riddle .q{font-size:clamp(22px,3vw,38px);font-weight:bold;margin-top:.8vh;letter-spacing:.05em;line-height:1.5}
-.riddle .a{font-size:clamp(17px,2vw,25px);color:#8a5a1c;margin-top:.6vh;min-height:1.4em}
-.riddle.new{animation:drop .5s}
-@keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
-.riddle.shake{animation:rshake .45s}
-@keyframes rshake{20%,60%{transform:translateX(calc(-50% - 10px))}40%,80%{transform:translateX(calc(-50% + 10px))}}
-
-.guide{position:absolute;left:50%;bottom:17vh;transform:translateX(-50%);z-index:6;background:rgba(255,250,240,.94);color:#6b4c33;
-  border:3px solid var(--gold);border-radius:999px;padding:.4em 1.4em;font-size:clamp(18px,2.3vw,30px);font-weight:bold;
-  white-space:nowrap;pointer-events:none;transition:opacity .5s}
-.guide.hide{opacity:0}
-
-/* 360° 熱點 */
-.treasure{width:62px;height:62px;cursor:pointer}
-.treasure .ico{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-.treasure.goat{width:96px;height:96px}
-.treasure.goat .ico{animation:hop 1.6s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes hop{0%,60%,100%{transform:translateY(0) rotate(0)}70%{transform:translateY(-14px) rotate(-6deg)}80%{transform:translateY(0) rotate(0)}85%{transform:translateY(-6px) rotate(4deg)}}
-.treasure.gold{width:40px;height:40px;opacity:.9}
-.bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:8px;background:#fff;border:3px solid #d9828f;border-radius:16px;
-  padding:6px 14px;font-size:21px;font-weight:bold;color:#8a3a4a;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.2);pointer-events:none;
-  opacity:0;transition:opacity .25s}
-.bubble::after{content:"";position:absolute;top:100%;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#d9828f}
-.bubble.on{opacity:1;animation:bpop .3s}
-@keyframes bpop{from{transform:translateX(-50%) scale(.5)}}
-.treasure.goat.caught .ico{animation:jump .5s ease-out 2}
-@keyframes jump{50%{transform:translateY(-26px) rotate(-12deg)}}
-.treasure.wrong .ico{animation:wobble .45s}
-@keyframes wobble{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-.treasure.glow::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:5px solid #ffe08a;animation:ring 1s ease-out infinite}
-@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
-.treasure.got{animation:got .6s ease-out forwards;pointer-events:none}
-@keyframes got{50%{transform:scale(1.8)}to{transform:scale(2.2);opacity:0}}
-.staff .treasure{outline:3px dashed #00a0ff;outline-offset:4px}
-.staff .treasure::after{content:attr(data-name);position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#00a0ff;color:#fff;font-size:14px;padding:2px 6px;border-radius:4px;white-space:nowrap}
-
-/* 找到時的大卡 */
-.found{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;
-  background:rgba(255,250,240,.97);border:4px solid var(--gold);border-radius:24px;padding:2.5vh 4vw;display:none;text-align:center;max-width:80vw}
-.found.show{display:block;animation:pop .35s}
-@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
-.found .ico{width:min(14vw,18vh);height:min(14vw,18vh)}
-.found .t1{color:var(--jade);font-weight:bold;font-size:clamp(18px,2.2vw,26px);margin-top:1vh}
-.found .t1,.found .t2{white-space:nowrap}
-.found .t2{color:#8a5a1c;font-weight:bold;font-size:clamp(28px,3.8vw,46px);letter-spacing:.08em}
-
+.toast{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper-hi);padding:10px 22px;border-radius:4px;
+  font-size:20px;display:none;z-index:20;white-space:pre-line;text-align:center;line-height:1.6;font-family:inherit}
+.pnlm-load-box,.pnlm-about-msg{display:none!important}
+.pnlm-container{background:#1b1612!important}
 /* 工作人員模式 */
 .crosshair{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;z-index:6;pointer-events:none;display:none}
 .crosshair::before,.crosshair::after{content:"";position:absolute;background:#00a0ff}
 .crosshair::before{left:19px;top:0;width:2px;height:40px}.crosshair::after{top:19px;left:0;height:2px;width:40px}
-.staffbox{position:absolute;left:2vw;bottom:16vh;z-index:8;background:rgba(0,40,80,.85);color:#fff;padding:10px 14px;border-radius:10px;font:15px/1.6 monospace;display:none;pointer-events:none;white-space:pre-line}
+.staffbox{position:absolute;left:2vw;bottom:16vh;z-index:8;background:rgba(0,40,80,.85);color:#fff;padding:10px 14px;border-radius:6px;font:15px/1.6 monospace;display:none;pointer-events:none;white-space:pre-line}
 .staff .crosshair,.staff .staffbox{display:block}
+/* 小紙條 */
+.paper{background:var(--paper-hi);border:1.5px solid var(--line);border-radius:3px 5px 4px 6px;box-shadow:0 3px 0 rgba(60,40,20,.12)}
+/* 遊戲中的按鈕與紙條 */
+.tools{display:flex;gap:1vw;pointer-events:auto}
+.tool{font-family:inherit;font-size:clamp(17px,1.9vw,24px);font-weight:700;padding:.35em .9em;border-radius:3px 6px 4px 5px;border:2px solid var(--ink);
+  background:var(--paper-hi);color:var(--ink);cursor:pointer;white-space:nowrap;box-shadow:3px 3px 0 var(--ink)}
+.tool:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.tool.on{background:var(--ink);color:var(--paper-hi)}
+.guide{position:absolute;left:50%;bottom:17vh;transform:translateX(-50%) rotate(-.6deg);z-index:6;background:var(--paper-hi);color:var(--ink);
+  border:2px solid var(--ink);border-radius:3px 6px 4px 5px;padding:.3em 1.2em;font-size:clamp(19px,2.3vw,30px);font-weight:700;
+  white-space:nowrap;pointer-events:none;transition:opacity .4s;box-shadow:3px 3px 0 rgba(43,36,30,.85)}
+.guide.hide{opacity:0}
+.tally{background:var(--paper-hi);border:2px solid var(--ink);border-radius:4px 3px 6px 4px;padding:.15em .8em;font-size:clamp(18px,2.2vw,28px);font-weight:700;
+  display:flex;gap:1em;white-space:nowrap;box-shadow:3px 3px 0 rgba(43,36,30,.85);transform:rotate(.8deg)}
+.tally b{color:var(--red)}
+/* 結束畫面的大印章 */
+.bigseal{width:min(20vw,24vh);height:min(20vw,24vh);border:6px solid var(--red);border-radius:10px;color:var(--red);display:flex;align-items:center;justify-content:center;
+  flex-direction:column;font-size:min(7.6vw,9.2vh);font-weight:700;line-height:1.02;letter-spacing:0;transform:rotate(-9deg);margin-bottom:1vh;
+  box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 7px var(--red);opacity:.92;animation:stampin .45s cubic-bezier(.3,1.6,.6,1) both .2s}
+@keyframes stampin{from{transform:rotate(-9deg) scale(2.2);opacity:0}}
+.endtime{margin-top:1.4vh;font-size:clamp(20px,2.4vw,30px);color:var(--ink2)}
+.endtime b{color:var(--red);font-size:1.2em}
+.gostamp{margin-top:2vh;font-size:clamp(24px,3.2vw,40px);font-weight:700;color:var(--ink);border-bottom:3px solid var(--red);padding:0 .2em;text-wrap:balance}
+.countdown{margin-top:1.6vh;color:var(--ink3);font-size:18px}
 
-/* 結束畫面 */
-.endlist{display:flex;gap:1.3vw;margin:2.5vh 0 1vh;flex-wrap:wrap;justify-content:center}
-.endlist div{font-size:clamp(15px,1.7vw,22px);font-weight:bold;white-space:nowrap}
-.endlist .ico{display:block;margin:0 auto .5vh;width:min(6.5vw,8.5vh);height:min(6.5vw,8.5vh)}
-.endtime{margin-top:1.5vh;font-size:clamp(20px,2.4vw,30px);font-weight:bold;color:#8a5a1c}
-.badge{display:none;margin-top:1.5vh;background:linear-gradient(#ffe9a8,#f2c94c);border:3px solid #b8862b;border-radius:999px;padding:.3em 1.4em;
-  font-size:clamp(20px,2.5vw,32px);font-weight:bold;color:#7a4a10;align-items:center;gap:.5em;animation:pop2 .6s .4s both}
-.badge .ico{width:1.6em;height:1.6em}
-@keyframes pop2{from{transform:scale(.3);opacity:0}}
-.stamp{font-size:clamp(26px,3.6vw,46px);color:#b03a2e;font-weight:bold;letter-spacing:.1em;margin-top:2vh}
-.countdown{margin-top:2vh;color:#9a8466;font-size:18px}
-.toast{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 22px;border-radius:10px;
-  font-size:20px;display:none;z-index:20;white-space:pre-line;text-align:center;line-height:1.6}
-.pnlm-load-box,.pnlm-about-msg{display:none!important}
-.endemo{font-size:min(10vh,70px)}
-.stamp{text-wrap:balance}
+/* ===== 精舍尋寶 ===== */
+.rules{display:flex;gap:2.6vw;margin-top:3.4vh;justify-content:center;flex-wrap:wrap}
+.rules > div{position:relative;width:min(25vw,270px);padding:2.4vh 1.4vw 2vh;font-size:clamp(17px,1.9vw,23px);line-height:1.6;color:var(--ink2);
+  background:var(--paper-hi);border:1.5px solid var(--line);border-radius:2px 4px 3px 5px;box-shadow:0 3px 0 rgba(60,40,20,.1)}
+.rules > div:nth-child(1){transform:rotate(-1.8deg)} .rules > div:nth-child(2){transform:rotate(1.2deg) translateY(6px)} .rules > div:nth-child(3){transform:rotate(-.6deg)}
+.rules > div::before{content:"";position:absolute;top:-11px;left:50%;width:74px;height:22px;margin-left:-37px;background:rgba(214,190,140,.55);transform:rotate(-4deg)}
+.rules > div:nth-child(2)::before{transform:rotate(5deg)}
+.rules b{display:block;font-size:clamp(21px,2.4vw,30px);color:var(--ink);margin-bottom:.4vh}
+.rules .ico{width:min(8vw,11vh);height:min(8vw,11vh);display:block;margin:0 auto 1vh}
+
+#game{padding:0}
+#pano{position:absolute;inset:0}
+.hud{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:1.4vh 2vw;z-index:5;pointer-events:none}
+.hud.top{top:0;justify-content:flex-end}
+.hud.bottom{bottom:0;padding-bottom:1.8vh}
+.slots{display:flex;gap:.9vw;flex:1;justify-content:center}
+.slot{width:min(7vw,9.4vh);height:min(7vw,9.4vh);background:rgba(251,246,234,.92);border:2px dashed var(--ink2);border-radius:3px;
+  display:flex;align-items:center;justify-content:center;font-size:min(3.6vw,5vh);font-weight:700;color:var(--ink3);transition:transform .3s}
+.slot:nth-child(odd){transform:rotate(-2deg)} .slot:nth-child(even){transform:rotate(1.5deg)}
+.slot .ico{width:76%;height:76%}
+.slot.now{border:2.5px solid var(--red);color:var(--red)}
+.slot.got{border:2px solid var(--ink);background:var(--paper-hi)}
+.slot.pop{transform:scale(1.25)}
+
+/* 燈謎紙條 */
+.riddle{position:absolute;left:50%;top:9.5vh;transform:translateX(-50%) rotate(-.7deg);z-index:6;width:min(70vw,740px);
+  background:#f6dccd;border:2px solid var(--ink);border-radius:3px 5px 4px 6px;padding:1.6vh 3vw 1.6vh;text-align:center;pointer-events:none;
+  box-shadow:4px 4px 0 rgba(43,36,30,.85)}
+.riddle::before{content:"";position:absolute;top:-4.5vh;left:50%;width:2px;height:4.5vh;background:var(--ink)}
+.riddle .tag{position:absolute;top:-14px;left:16px;background:var(--red);color:#f8ecd8;font-size:clamp(15px,1.6vw,20px);font-weight:700;padding:.1em .6em;border-radius:2px;transform:rotate(-4deg);letter-spacing:.1em}
+.riddle .q{font-size:clamp(25px,3.2vw,40px);font-weight:700;margin-top:.6vh;letter-spacing:.06em;line-height:1.5}
+.riddle .a{font-size:clamp(18px,2vw,25px);color:var(--red-dk);margin-top:.6vh;min-height:1.4em}
+.riddle.new{animation:drop .5s}
+@keyframes drop{from{transform:translate(-50%,-30px) rotate(-3deg);opacity:0}}
+.riddle.shake{animation:rshake .45s}
+@keyframes rshake{20%,60%{transform:translateX(calc(-50% - 10px)) rotate(-1.5deg)}40%,80%{transform:translateX(calc(-50% + 10px)) rotate(.5deg)}}
+
+/* 360° 熱點 */
+.treasure{width:62px;height:62px;cursor:pointer}
+.treasure .ico{width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.treasure.goat{width:96px;height:96px}
+.treasure.goat .ico{animation:hop 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes hop{0%,60%,100%{transform:translateY(0) rotate(0)}70%{transform:translateY(-14px) rotate(-6deg)}80%{transform:translateY(0) rotate(0)}85%{transform:translateY(-6px) rotate(4deg)}}
+.treasure.gold{width:40px;height:40px;opacity:.9}
+.treasure.wrong .ico{animation:wobble .45s}
+@keyframes wobble{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.treasure.glow::before{content:"";position:absolute;inset:-16px;border-radius:50%;border:4px dashed var(--red);animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.treasure.got{animation:got .6s ease-out forwards;pointer-events:none}
+@keyframes got{50%{transform:scale(1.8)}to{transform:scale(2.2);opacity:0}}
+.staff .treasure{outline:3px dashed #00a0ff;outline-offset:4px}
+.staff .treasure::after{content:attr(data-name);position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#00a0ff;color:#fff;font-size:14px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) rotate(-2deg);margin-bottom:10px;background:#fff;border:2px solid var(--ink);border-radius:14px 18px 12px 16px;
+  padding:4px 14px;font-size:22px;font-weight:700;color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.bubble::after{content:"";position:absolute;top:100%;left:44%;border:9px solid transparent;border-top-color:var(--ink)}
+.bubble.on{opacity:1;animation:bpop .3s}
+@keyframes bpop{from{transform:translateX(-50%) rotate(-2deg) scale(.5)}}
+.treasure.goat.caught .ico{animation:jump .5s ease-out 2}
+@keyframes jump{50%{transform:translateY(-26px) rotate(-12deg)}}
+
+/* 找到時的紙卡 */
+.found{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(1deg);z-index:7;pointer-events:none;
+  background:var(--paper-hi);border:2px solid var(--ink);border-radius:3px 6px 4px 5px;padding:2.6vh 4.5vw 2.4vh;display:none;text-align:center;max-width:86vw;
+  box-shadow:5px 5px 0 rgba(43,36,30,.85)}
+.found.show{display:block;animation:pop .35s}
+@keyframes pop{from{transform:translate(-50%,-50%) rotate(1deg) scale(.6);opacity:0}}
+.found .ico{width:min(14vw,18vh);height:min(14vw,18vh)}
+.found .t1,.found .t2{white-space:nowrap}
+.found .t1{color:var(--red);font-weight:700;font-size:clamp(20px,2.3vw,28px);margin-top:1vh}
+.found .t2{color:var(--ink);font-weight:700;font-size:clamp(32px,4.2vw,52px);letter-spacing:.1em}
+
+/* 結束 */
+.endlist{display:flex;gap:1.2vw;margin:2.6vh 0 .6vh;flex-wrap:wrap;justify-content:center}
+.endlist div{font-size:clamp(16px,1.7vw,22px);color:var(--ink2);white-space:nowrap}
+.endlist .ico{display:block;margin:0 auto .4vh;width:min(6.2vw,8vh);height:min(6.2vw,8vh)}
+.badge{display:none;margin-top:1.4vh;border:2px solid var(--ink);background:#f6e3a6;border-radius:3px 6px 4px 5px;padding:.2em 1.2em;
+  font-size:clamp(19px,2.3vw,28px);font-weight:700;align-items:center;gap:.5em;transform:rotate(-1deg);box-shadow:3px 3px 0 rgba(43,36,30,.85)}
+.badge .ico{width:1.5em;height:1.5em}
 
 /* ===== 手機直式 ===== */
 @media (max-width: 640px){
   .screen{padding:3vh 5vw}
-  h1{font-size:8.4vw}
+  h1{font-size:10.4vw}
   .sub{font-size:4.6vw}
-  .rules{flex-direction:column;gap:1.6vh;width:100%;margin-top:2.5vh}
-  .rules div{width:100%;display:flex;align-items:center;gap:4vw;text-align:left;white-space:normal;padding:1.6vh 4vw;font-size:4.2vw}
-  .rules b{font-size:5vw}
+  .rules{flex-direction:column;gap:2.2vh;width:100%;margin-top:3vh}
+  .rules > div{width:100%;display:flex;align-items:center;gap:4vw;text-align:left;padding:1.8vh 4vw;font-size:4.2vw}
+  .rules b{font-size:5.2vw}
   .rules .ico{width:15vw;height:15vw;margin:0;flex:none}
-  .rules .big{font-size:12vw;width:15vw;text-align:center;flex:none}
-  .btn{font-size:6.4vw;margin-top:3vh}
-  .hud.top .title{display:none}
-  .hud.top{justify-content:flex-end}
-  .hud .progress{font-size:5.4vw}
+  .btn{font-size:6.6vw;margin-top:3.4vh}
+  .tally{font-size:5vw}
   .hud.bottom{flex-wrap:wrap;row-gap:1.2vh;padding:1.2vh 3vw 2vh}
   .slots{order:-1;flex-basis:100%;gap:1.6vw}
-  .slot{width:9.6vw;height:9.6vw;font-size:4.6vw;border-width:2px}
-  .tool{font-size:4.4vw}
-  .riddle{width:92vw;top:6.5vh;padding:1.2vh 4vw 1.4vh}
-  .riddle .tag{font-size:3.6vw}
-  .riddle .q{font-size:5.8vw}
-  .riddle .a{font-size:4.2vw}
-  .guide{white-space:normal;width:90vw;text-align:center;border-radius:18px;font-size:4.4vw;bottom:22vh}
-  .found{padding:2.5vh 6vw}
+  .slot{width:9.4vw;height:9.4vw;font-size:4.6vw}
+  .tool{font-size:4.6vw}
+  .riddle{width:90vw;top:9vh;padding:1.6vh 4vw 1.4vh}
+  .riddle .tag{font-size:3.8vw}
+  .riddle .q{font-size:6.2vw}
+  .riddle .a{font-size:4.4vw}
+  .guide{white-space:normal;width:88vw;text-align:center;font-size:4.6vw;bottom:22vh}
+  .found{padding:2.5vh 7vw}
   .found .ico{width:28vw;height:28vw}
-  .found .t1{font-size:4.6vw}.found .t2{font-size:7.4vw}
-  .endtime{font-size:4.8vw}
-  .badge{font-size:4.2vw}
-  .endlist{gap:2.5vh 4vw;max-width:90vw}
-  .endlist div{font-size:3.6vw;width:16vw}
+  .found .t1{font-size:5vw}.found .t2{font-size:8vw}
+  .bigseal{width:28vw;height:28vw;font-size:10.6vw}
+  .endtime{font-size:5vw}
+  .badge{font-size:4.4vw}
+  .endlist{gap:2.4vh 4vw;max-width:90vw}
+  .endlist div{font-size:3.8vw;width:16vw}
   .endlist .ico{width:12vw;height:12vw}
-  .stamp{font-size:6.4vw}
-  .btn.small{font-size:5vw}
+  .gostamp{font-size:6.4vw}
+  .btn.small{font-size:5.4vw}
 }
-/* ===== 手機橫式（畫面很矮） ===== */
+/* ===== 手機橫式 ===== */
 @media (max-height: 500px) and (min-width: 641px){
   .screen{padding:2vh 4vw}
-  h1{font-size:8.5vh}
+  .kicker{font-size:4vh}
+  h1{font-size:10vh}
   .sub{font-size:4.6vh;margin-top:1vh;line-height:1.6}
-  .rules{margin-top:2.5vh}
-  .rules div{padding:1.6vh 1.5vw;font-size:4vh}
+  .rules{margin-top:3vh}
+  .rules > div{padding:1.8vh 1.5vw;font-size:4vh}
   .rules b{font-size:4.8vh}
-  .rules .ico{width:11vh;height:11vh;margin-bottom:.5vh}
-  .rules .big{font-size:10vh}
-  .btn{font-size:6.4vh;margin-top:3vh}
-  .riddle{top:11vh}
-  .endemo{font-size:9vh}
+  .rules .ico{width:10vh;height:10vh;margin-bottom:.5vh}
+  .btn{font-size:6.6vh;margin-top:3vh}
+  .riddle{top:12vh}
+  .bigseal{width:22vh;height:22vh;font-size:8.4vh}
   .endtime{font-size:5vh;margin-top:1vh}
   .badge{font-size:4.4vh;margin-top:1vh}
-  .endlist{margin:2vh 0 .5vh}
+  .endlist{margin:1.6vh 0 .4vh}
   .endlist div{font-size:3.8vh}
-  .endlist .ico{width:9vh;height:9vh}
-  .stamp{font-size:6.6vh;margin-top:1.5vh}
-  .btn.small{font-size:5vh;margin-top:1.5vh}
+  .endlist .ico{width:8.5vh;height:8.5vh}
+  .gostamp{font-size:6vh;margin-top:1.4vh}
+  .btn.small{font-size:5.4vh;margin-top:1.6vh}
   .countdown{margin-top:1vh;font-size:3.6vh}
 }
-
 </style>
 </head>
 <body>
 
 <!-- 開始畫面 -->
 <section class="screen active" id="start">
-  <h1 id="startTitle"></h1>
-  <p class="sub">拿起平板，轉身看看精舍的四周，<br>全家一起動腦、一起找！</p>
+  <div class="kicker">新 春 闖 關</div>
+  <h1><span id="startTitle"></span><span class="seal"><span>普</span><span>平</span></span></h1>
+  <p class="sub">大殿裡藏了好多過年的寶貝，還有一隻愛亂跑的小羊。<br>拿著平板轉一圈，全家一起找找看！</p>
   <div class="rules">
-    <div><span class="big">🏮</span><p><b>猜燈謎</b>每題猜一樣東西，<br>猜到了就去找！</p></div>
-    <div id="ruleGoat"><p><b>抓小羊</b>調皮小羊到處躲，<br>要抓到 3 次喔！</p></div>
-    <div id="ruleGold"><p><b>隱藏寶物</b>金色福袋藏起來，<br>眼力好才找得到！</p></div>
+    <div id="ruleRiddle"><p><b>猜燈謎</b>先猜謎底，<br>猜到了再去找。</p></div>
+    <div id="ruleGoat"><p><b>抓小羊</b>被抓到就換地方躲，<br>要抓三次喔。</p></div>
+    <div id="ruleGold"><p><b>金色福袋</b>藏得很隱密，<br>找到算你們厲害！</p></div>
   </div>
-  <button class="btn" id="playBtn">▶ 開始尋寶</button>
+  <button class="btn" id="playBtn">開始找</button>
 </section>
 
 <!-- 遊戲 -->
 <section class="screen" id="game">
   <div id="pano"></div>
   <div class="hud top">
-    <div class="title" id="gameTitle"></div>
-    <div class="counters">
-      <div class="progress" id="goatCount"></div>
-      <div class="progress" id="progress"></div>
-    </div>
+    <div class="tally"><span>燈謎 <b id="progress">0</b> / <span id="progTotal"></span></span><span>小羊 <b id="goatCount">0</b> / <span id="goatTotal"></span></span></div>
   </div>
   <div class="riddle" id="riddle">
     <span class="tag" id="rTag"></span>
@@ -223,21 +237,20 @@ h1,.sub,.riddle .q{text-wrap:balance}
     <div class="t2" id="fName"></div>
   </div>
   <div class="hud bottom">
-    <div class="tools"><button class="tool" id="hintBtn">💡 提示</button></div>
+    <div class="tools"><button class="tool" id="hintBtn">提示</button></div>
     <div class="slots" id="slots"></div>
-    <div class="tools"><button class="tool" id="gyroBtn">📱 轉動看</button></div>
+    <div class="tools"><button class="tool" id="gyroBtn">轉動平板</button></div>
   </div>
 </section>
 
 <!-- 結束 -->
 <section class="screen" id="end">
-  <div class="endemo">🏮🐑🏮</div>
-  <h1>闖關成功！</h1>
-  <p class="sub">燈謎全部猜中，小羊也抓到了，<br>祝福大家羊年吉祥、平安喜樂！</p>
+  <div class="bigseal"><span>過</span><span>關</span></div>
+  <p class="sub">燈謎全部猜中，小羊也乖乖被抓到了。<br>祝大家羊年平安，天天開心！</p>
   <div class="endtime" id="endtime"></div>
   <div class="badge" id="badge"></div>
   <div class="endlist" id="endlist"></div>
-  <div class="stamp">📮 請為自己蓋上<wbr>通關印章！</div>
+  <div class="gostamp">記得去旁邊蓋通關章喔</div>
   <button class="btn small" id="againBtn">再玩一次</button>
   <div class="countdown" id="countdown"></div>
 </section>
@@ -348,7 +361,7 @@ const ico = k => `<svg class="ico" viewBox="0 0 100 100" xmlns="http://www.w3.or
 
 
 /* ======== 可修改的設定 ======== */
-const TITLE    = "新春闖關【精舍尋寶】";
+const TITLE    = "精舍尋寶";
 const PANORAMA = "images/pano.jpg";   // 360° 環景照片（2:1 比例）
 // pitch = 上下角度（正數往上），yaw = 左右角度（-180 ~ 180）
 // 換成實景照片後，按 E 進入工作人員模式，點畫面就能取得座標
@@ -374,7 +387,7 @@ const ITEM_BANK = [   // 燈謎題庫：每局隨機抽 ROUND_COUNT 題
 ];
 const ROUND_COUNT = 8;      // 每局出幾題
 let ITEMS = [];             // 這一局抽到的題目（程式自動決定）
-const RIDDLE_TAG  = "猜一樣東西";
+const RIDDLE_TAG  = "燈謎";
 const GOAT_CATCH  = 3;      // 小羊要抓幾次
 const GOAT_SPOTS  = [       // 小羊會躲的地方（隨機跳）
   {pitch:-24, yaw: -92}, {pitch:-30, yaw: 140}, {pitch: -6, yaw:-166}, {pitch: -6, yaw:  74},
@@ -443,7 +456,7 @@ const STATS_KEY = "treasure_stats", today = () => new Date().toLocaleDateString(
 function loadStats(){ try { return JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch(e) { return {}; } }
 function countStat(f){ try { const s = loadStats(), d = today(); s[d] = s[d] || {start:0, done:0, gold:0}; s[d][f] = (s[d][f] || 0) + 1; localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch(e) {} }
 function showStats(){ const s = loadStats(), days = Object.keys(s).sort().reverse();
-  toast(days.length ? "📊 尋寶紀錄（開始 / 通關 / 金福袋）\n" + days.slice(0, 7).map(d => `${d}　${s[d].start} / ${s[d].done} / ${s[d].gold || 0}`).join("\n") : "目前還沒有紀錄", 7000); }
+  toast(days.length ? "尋寶紀錄（開始 / 通關 / 金福袋）\n" + days.slice(0, 7).map(d => `${d}　${s[d].start} / ${s[d].done} / ${s[d].gold || 0}`).join("\n") : "目前還沒有紀錄", 7000); }
 
 /* ---- 360° 環景與熱點 ---- */
 const spot = (id, p, y, cls, art, name) => ({ id, pitch: p, yaw: y, cssClass: "treasure " + cls,
@@ -482,7 +495,7 @@ $("#pano").addEventListener("pointerup", e => {
   downAt = null;
   if (moved > 14 || !quick) return;
   const [p, y] = viewer.mouseEventToCoords(e);
-  if (staff) { const txt = `pitch:${p.toFixed(0)}, yaw:${y.toFixed(0)}`; toast("📍 " + txt); try { navigator.clipboard.writeText(txt); } catch(_) {} return; }
+  if (staff) { const txt = `pitch:${p.toFixed(0)}, yaw:${y.toFixed(0)}`; toast(txt); try { navigator.clipboard.writeText(txt); } catch(_) {} return; }
   const tol = viewer.getHfov() * 0.065;
   let best = null, bestD = 1e9;
   targets().forEach(t => { const d = angDist(p, y, t.pitch, t.yaw) * (t.kind === "goat" ? .8 : 1); if (d < bestD) { bestD = d; best = t; } });
@@ -497,9 +510,9 @@ $("#pano").addEventListener("pointerup", e => {
 function showRiddle(){
   hintStep = 0;
   const it = ITEMS[cur];
-  $("#rTag").textContent = `第 ${done.length + 1} 題・${RIDDLE_TAG}`;
+  $("#rTag").textContent = `${RIDDLE_TAG} 第 ${done.length + 1} 題`;
   $("#rQ").innerHTML = it.riddle.replace(/\n/g, "<br>");
-  $("#rA").textContent = "猜到了嗎？轉身找找看！";
+  $("#rA").textContent = "猜到了嗎？去找找看";
   replay($("#riddle"), "new");
   [...$("#slots").children].forEach((s, i) => s.classList.toggle("now", i === done.length));
 }
@@ -514,15 +527,15 @@ function solve(){
   const d = hs("i" + cur); if (d) { d.classList.remove("glow"); d.classList.add("got"); }
   const id = "i" + cur; setTimeout(() => { try { viewer.removeHotSpot(id); } catch(e) {} }, 650);
   const slot = $("#slots").children[idx]; slot.innerHTML = ico(it.art); slot.classList.add("got", "pop"); setTimeout(() => slot.classList.remove("pop"), 300);
-  $("#progress").textContent = `🏮 ${done.length} / ${ITEMS.length}`;
-  bigCard(it.art, "✓ 答對了！謎底是", it.name);
+  $("#progress").textContent = done.length;
+  bigCard(it.art, "答對了！", it.name);
   setTimeout(nextRiddle, 1700);
 }
 function wrong(id){
   thud();
   const d = hs(id); if (d) replay(d, "wrong");
   replay($("#riddle"), "shake");
-  $("#rA").textContent = "這個不是謎底，再想想！";
+  $("#rA").textContent = "欸，不是這個喔，再想想";
 }
 function bigCard(art, t1, name, ms = 1600){
   $("#fIco").innerHTML = ico(art); $("#fT1").textContent = t1; $("#fName").textContent = name;
@@ -540,19 +553,19 @@ function goatSay(text, ms = 2200){
 function catchGoat(){
   if (goatBusy) return;
   goatBusy = true; goatHits++; baa();
-  $("#goatCount").textContent = `🐑 ${goatHits} / ${GOAT_CATCH}`;
+  $("#goatCount").textContent = goatHits;
   const last = goatHits >= GOAT_CATCH;
   const g = hs("goat"); if (g) replay(g, "caught");
   goatSay(last ? GOAT_LINES.last : pick(GOAT_LINES.caught[Math.min(goatHits - 1, GOAT_LINES.caught.length - 1)]), 1500);
   setTimeout(() => {
     try { viewer.removeHotSpot("goat"); } catch(e) {}
     goatBusy = false;
-    if (last) { bigCard("goat", "🎉 小羊被你們抓到了！", "咩～新年快樂！", 2000); return checkFinish(); }
+    if (last) { bigCard("goat", "抓到小羊了！", "咩～新年快樂", 2000); return checkFinish(); }
     let n; do { n = Math.floor(Math.random() * GOAT_SPOTS.length); } while (n === goatSpot && GOAT_SPOTS.length > 1);
     goatSpot = n; const sp = GOAT_SPOTS[n];
     viewer.addHotSpot(spot("goat", sp.pitch, sp.yaw, "goat", "goat", "小羊"));
     setTimeout(() => goatSay(pick(GOAT_LINES.appear)), 100);
-    guide(`小羊跑去躲了！還要抓 ${GOAT_CATCH - goatHits} 次`, 3000);
+    guide(`小羊又跑掉了，還要再抓 ${GOAT_CATCH - goatHits} 次`, 3000);
   }, 1300);
 }
 function startIdleSay(){
@@ -565,13 +578,13 @@ function findGold(){
   goldGot = true; fanfare(); countStat("gold");
   const d = hs("gold"); if (d) d.classList.add("got");
   setTimeout(() => { try { viewer.removeHotSpot("gold"); } catch(e) {} }, 650);
-  bigCard(GOLD.art, "🎉 你們發現了隱藏寶物！", GOLD.name, 2200);
+  bigCard(GOLD.art, "哇，被你們找到了！", GOLD.name, 2200);
 }
 
 function checkFinish(){
   if (done.length === ITEMS.length && goatHits >= GOAT_CATCH) setTimeout(finish, 2200);
-  else if (done.length === ITEMS.length) guide(`燈謎全猜中了！還要再抓 ${GOAT_CATCH - goatHits} 次小羊 🐑`, 0);
-  else if (goatHits >= GOAT_CATCH) guide("小羊抓到了！繼續猜燈謎吧～", 3000);
+  else if (done.length === ITEMS.length) guide(`燈謎都猜完了！小羊還要再抓 ${GOAT_CATCH - goatHits} 次`, 0);
+  else if (goatHits >= GOAT_CATCH) guide("小羊抓到了，繼續猜燈謎吧", 3000);
 }
 
 /* ---- 提示：第一次說謎底，第二次指方向 ---- */
@@ -581,15 +594,15 @@ $("#hintBtn").onclick = () => {
     const g = GOAT_SPOTS[goatSpot]; pointTo(g.pitch, g.yaw, "goat", "小羊"); goatSay(GOAT_LINES.hint, 3000); return;
   }
   const it = ITEMS[cur];
-  if (hintStep === 0) { hintStep = 1; $("#rA").textContent = `💡 謎底是「${it.name}」，快去找！`; return; }
+  if (hintStep === 0) { hintStep = 1; $("#rA").textContent = `偷偷告訴你，是「${it.name}」`; return; }
   pointTo(it.pitch, it.yaw, "i" + cur, it.name);
 };
 function pointTo(tp, ty, id, name){
   const p = viewer.getPitch(), y = viewer.getYaw(), dy = ((ty - y + 540) % 360) - 180, dp = tp - p;
   let msg;
-  if (Math.abs(dy) > 25) msg = dy > 0 ? `👉 ${name}在右邊，往右轉！` : `👈 ${name}在左邊，往左轉！`;
-  else if (Math.abs(dp) > 18) msg = dp > 0 ? `👆 往上面看看！` : `👇 往下面看看！`;
-  else msg = `✨ 就在畫面附近，發光的那個！`;
+  if (Math.abs(dy) > 25) msg = dy > 0 ? `往右邊轉轉看` : `往左邊轉轉看`;
+  else if (Math.abs(dp) > 18) msg = dp > 0 ? `抬頭看看上面` : `低頭看看下面`;
+  else msg = `就在這附近，有沒有看到被圈起來的？`;
   guide(msg, 4500);
   document.querySelectorAll(".treasure.glow").forEach(el => el.classList.remove("glow"));
   const d = hs(id); if (d) { d.classList.add("glow"); setTimeout(() => d.classList.remove("glow"), 6000); }
@@ -601,7 +614,7 @@ function setGyro(on){
   try { if (on) viewer.startOrientation(); else viewer.stopOrientation(); } catch(e) {}
 }
 $("#gyroBtn").onclick = () => {
-  if (!viewer || !viewer.isOrientationSupported || !viewer.isOrientationSupported()) { toast("這台裝置不支援轉動，請用手指滑動畫面看四周"); return; }
+  if (!viewer || !viewer.isOrientationSupported || !viewer.isOrientationSupported()) { toast("這台不能轉動，用手指滑畫面就好"); return; }
   setGyro(!gyro);
 };
 
@@ -609,26 +622,26 @@ $("#gyroBtn").onclick = () => {
 function newGame(){
   ITEMS = [...ITEM_BANK].sort(() => Math.random() - .5).slice(0, Math.min(ROUND_COUNT, ITEM_BANK.length));
   done = []; goatHits = 0; goldGot = false; goatBusy = false; goatSpot = Math.floor(Math.random() * GOAT_SPOTS.length);
-  $("#progress").textContent = `🏮 0 / ${ITEMS.length}`;
-  $("#goatCount").textContent = `🐑 0 / ${GOAT_CATCH}`;
-  $("#slots").innerHTML = ITEMS.map(() => `<div class="slot">?</div>`).join("");
+  $("#progress").textContent = 0; $("#progTotal").textContent = ITEMS.length;
+  $("#goatCount").textContent = 0; $("#goatTotal").textContent = GOAT_CATCH;
+  $("#slots").innerHTML = ITEMS.map(() => `<div class="slot">？</div>`).join("");
   $("#riddle").style.display = "";
   $("#guide").classList.add("hide");
   buildViewer();
   gameStart = Date.now(); countStat("start");
   show("game");
   nextRiddle(); startIdleSay();
-  guide("滑動畫面或轉動平板，開始找！", 5000);
+  guide("滑一滑畫面，或拿著平板轉身看看", 5000);
   viewer.on("load", () => { if ("ontouchstart" in window && viewer.isOrientationSupported && viewer.isOrientationSupported()) setGyro(true); });
   resetIdle();
 }
 function finish(){
   clearInterval(idleSay); countStat("done"); setGyro(false); fanfare();
   const sec = Math.round((Date.now() - gameStart) / 1000);
-  $("#endtime").textContent = `⏱ 用了 ${Math.floor(sec / 60) ? Math.floor(sec / 60) + " 分 " : ""}${sec % 60} 秒完成尋寶`;
+  $("#endtime").innerHTML = `這次花了 ${Math.floor(sec / 60) ? `<b>${Math.floor(sec / 60)}</b> 分 ` : ""}<b>${sec % 60}</b> 秒`;
   $("#endlist").innerHTML = [...ITEMS, {name: "小羊", art: "goat"}].map(it => `<div>${ico(it.art)}${it.name}</div>`).join("");
   const b = $("#badge");
-  if (goldGot) { b.innerHTML = ico(GOLD.art) + "眼力王！找到隱藏的金色福袋"; b.style.display = "inline-flex"; } else b.style.display = "none";
+  if (goldGot) { b.innerHTML = ico(GOLD.art) + "眼力王：找到金色福袋"; b.style.display = "inline-flex"; } else b.style.display = "none";
   show("end");
   let left = END_SECONDS; $("#countdown").textContent = `${left} 秒後回到開始畫面`;
   clearInterval(endTimer);
@@ -642,7 +655,8 @@ function goStart(){
 }
 function resetIdle(){ clearTimeout(idleTimer); if ($("#game").classList.contains("active")) idleTimer = setTimeout(goStart, IDLE_SECONDS * 1000); }
 
-$("#startTitle").textContent = TITLE; $("#gameTitle").textContent = "🧧 " + TITLE;
+$("#startTitle").textContent = TITLE;
+$("#ruleRiddle").insertAdjacentHTML("afterbegin", ico("envelope"));
 $("#ruleGoat").insertAdjacentHTML("afterbegin", ico("goat"));
 $("#ruleGold").insertAdjacentHTML("afterbegin", ico("goldbag"));
 $("#playBtn").onclick = () => {

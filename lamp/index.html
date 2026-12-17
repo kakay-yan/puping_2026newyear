@@ -4,121 +4,158 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>新春闖關・黑夜點燈</title>
+<link rel="stylesheet" href="../fonts/lxgwwenkaitc-regular.css">
+<link rel="stylesheet" href="../fonts/lxgwwenkaitc-bold.css">
 <link rel="stylesheet" href="../treasure/lib/pannellum.css">
 <script src="../treasure/lib/pannellum.js"></script>
 <style>
-:root{--gold:#c89b3c;--ink:#f6ead0}
+:root{--paper:#f3ead7;--paper-hi:#fbf6ea;--ink:#2b241e;--ink2:#5b4b3c;--ink3:#8a7a66;--red:#b5372b;--red-dk:#8c2a21;--line:#cdbb98}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);
-  background:radial-gradient(circle at 50% 40%,#2c2340 0%,#141024 60%,#07060f 100%);
+body{font-family:"LXGW WenKai TC","Kaiti TC","STKaiti","DFKai-SB","標楷體",serif;color:var(--ink);
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 40%,rgba(255,252,240,.7),rgba(0,0,0,0) 70%);
   user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;text-wrap:balance}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;text-align:center}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 5vw;text-align:center}
 .screen.active{display:flex}
-h1{font-size:clamp(32px,5.4vw,64px);letter-spacing:.1em;line-height:1.35;color:#ffe08a;text-shadow:0 0 24px rgba(255,200,80,.5)}
-h1,.sub{text-wrap:balance}
-.sub{font-size:clamp(20px,2.6vw,32px);margin-top:1.5vh;color:#e8dcc4;line-height:1.8}
-.btn{margin-top:4vh;font-size:clamp(22px,3vw,36px);padding:.6em 2.2em;border:none;border-radius:999px;
-  background:linear-gradient(#f2c94c,#c08a24);color:#3a2408;font-weight:bold;letter-spacing:.15em;cursor:pointer;
-  box-shadow:0 6px 0 #8a6420,0 0 30px rgba(255,200,80,.45);font-family:inherit}
-.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a6420}
-.btn.small{font-size:clamp(19px,2.2vw,27px);padding:.5em 1.6em;margin-top:2vh}
+.kicker{font-size:clamp(17px,2vw,24px);color:var(--red);letter-spacing:.3em;margin-bottom:.6vh}
+h1{font-size:clamp(40px,6.4vw,78px);font-weight:700;letter-spacing:.12em;line-height:1.25;position:relative;display:inline-block}
+.seal{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;
+  width:1.15em;height:1.15em;margin-left:.25em;font-size:.42em;line-height:1;background:var(--red);color:#f8ecd8;border-radius:3px;
+  transform:rotate(6deg);letter-spacing:0;font-weight:700;box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px #f8ecd8}
+.seal span{font-size:.46em;line-height:1.05}
+.sub{font-size:clamp(20px,2.5vw,30px);margin-top:1.6vh;color:var(--ink2);line-height:1.75;max-width:46em}
+.btn{margin-top:4vh;font-family:inherit;font-size:clamp(24px,3vw,36px);font-weight:700;letter-spacing:.3em;padding:.42em 1.6em .42em 1.9em;
+  background:var(--red);color:#fbf1e0;border:none;border-radius:4px 7px 5px 6px;cursor:pointer;
+  box-shadow:4px 4px 0 var(--ink);transform:rotate(-1deg)}
+.btn:active{transform:rotate(-1deg) translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.small{font-size:clamp(20px,2.3vw,28px);margin-top:2.2vh}
 .ico{display:inline-block;vertical-align:middle}
-.startlamps{display:flex;gap:2vw;margin-top:3vh}
-.startlamps .ico{width:min(8vw,11vh);height:min(8vw,11vh);animation:flick 2.4s ease-in-out infinite}
-.startlamps .ico:nth-child(2n){animation-delay:-1.2s}
-@keyframes flick{0%,100%{filter:drop-shadow(0 0 10px rgba(255,190,80,.8))}50%{filter:drop-shadow(0 0 22px rgba(255,210,110,1))}}
+.toast{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper-hi);padding:10px 22px;border-radius:4px;
+  font-size:20px;display:none;z-index:20;white-space:pre-line;text-align:center;line-height:1.6;font-family:inherit}
+.pnlm-load-box,.pnlm-about-msg{display:none!important}
+.pnlm-container{background:#1b1612!important}
+/* 工作人員模式 */
+.crosshair{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;z-index:6;pointer-events:none;display:none}
+.crosshair::before,.crosshair::after{content:"";position:absolute;background:#00a0ff}
+.crosshair::before{left:19px;top:0;width:2px;height:40px}.crosshair::after{top:19px;left:0;height:2px;width:40px}
+.staffbox{position:absolute;left:2vw;bottom:16vh;z-index:8;background:rgba(0,40,80,.85);color:#fff;padding:10px 14px;border-radius:6px;font:15px/1.6 monospace;display:none;pointer-events:none;white-space:pre-line}
+.staff .crosshair,.staff .staffbox{display:block}
+/* 小紙條 */
+.paper{background:var(--paper-hi);border:1.5px solid var(--line);border-radius:3px 5px 4px 6px;box-shadow:0 3px 0 rgba(60,40,20,.12)}
+/* 遊戲中的按鈕與紙條 */
+.tools{display:flex;gap:1vw;pointer-events:auto}
+.tool{font-family:inherit;font-size:clamp(17px,1.9vw,24px);font-weight:700;padding:.35em .9em;border-radius:3px 6px 4px 5px;border:2px solid var(--ink);
+  background:var(--paper-hi);color:var(--ink);cursor:pointer;white-space:nowrap;box-shadow:3px 3px 0 var(--ink)}
+.tool:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.tool.on{background:var(--ink);color:var(--paper-hi)}
+.guide{position:absolute;left:50%;bottom:17vh;transform:translateX(-50%) rotate(-.6deg);z-index:6;background:var(--paper-hi);color:var(--ink);
+  border:2px solid var(--ink);border-radius:3px 6px 4px 5px;padding:.3em 1.2em;font-size:clamp(19px,2.3vw,30px);font-weight:700;
+  white-space:nowrap;pointer-events:none;transition:opacity .4s;box-shadow:3px 3px 0 rgba(43,36,30,.85)}
+.guide.hide{opacity:0}
+.tally{background:var(--paper-hi);border:2px solid var(--ink);border-radius:4px 3px 6px 4px;padding:.15em .8em;font-size:clamp(18px,2.2vw,28px);font-weight:700;
+  display:flex;gap:1em;white-space:nowrap;box-shadow:3px 3px 0 rgba(43,36,30,.85);transform:rotate(.8deg)}
+.tally b{color:var(--red)}
+/* 結束畫面的大印章 */
+.bigseal{width:min(20vw,24vh);height:min(20vw,24vh);border:6px solid var(--red);border-radius:10px;color:var(--red);display:flex;align-items:center;justify-content:center;
+  flex-direction:column;font-size:min(7.6vw,9.2vh);font-weight:700;line-height:1.02;letter-spacing:0;transform:rotate(-9deg);margin-bottom:1vh;
+  box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 7px var(--red);opacity:.92;animation:stampin .45s cubic-bezier(.3,1.6,.6,1) both .2s}
+@keyframes stampin{from{transform:rotate(-9deg) scale(2.2);opacity:0}}
+.endtime{margin-top:1.4vh;font-size:clamp(20px,2.4vw,30px);color:var(--ink2)}
+.endtime b{color:var(--red);font-size:1.2em}
+.gostamp{margin-top:2vh;font-size:clamp(24px,3.2vw,40px);font-weight:700;color:var(--ink);border-bottom:3px solid var(--red);padding:0 .2em;text-wrap:balance}
+.countdown{margin-top:1.6vh;color:var(--ink3);font-size:18px}
 
-/* 遊戲畫面 */
+/* ===== 黑夜點燈：夜晚的紙 ===== */
+body{background-color:#1d1922;color:#efe3c9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .85 0 0 0 0 .7 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 42%,rgba(255,214,140,.08),rgba(0,0,0,.4) 85%)}
+h1{color:#f3e6c8}
+.sub{color:#cfc2a8}
+.kicker{color:#e88a72}
+.btn{box-shadow:4px 4px 0 #050407}
+.btn:active{box-shadow:1px 1px 0 #050407}
+.bigseal{color:#e0604e;border-color:#e0604e;box-shadow:inset 0 0 0 4px #1d1922,inset 0 0 0 7px #e0604e}
+.endtime{color:#cfc2a8}.endtime b{color:#f0a24a}
+.gostamp{color:#f3e6c8;border-bottom-color:#e0604e}
+.countdown{color:#8f846f}
+.startlamps{display:flex;gap:2.4vw;margin-top:3.4vh}
+.startlamps .ico{width:min(7.4vw,10vh);height:min(7.4vw,10vh)}
+.startlamps .ico:nth-child(odd){transform:rotate(-4deg)} .startlamps .ico:nth-child(even){transform:rotate(3deg) translateY(6px)}
+
 #game{padding:0}
 #pano{position:absolute;inset:0}
 .dark{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(circle at 50% 50%, rgba(6,4,16,0) 0, rgba(6,4,16,0) var(--r), rgba(6,4,16,var(--a)) calc(var(--r) + 45px));
   transition:opacity 2.5s}
 .dark.gone{opacity:0}
-.goldwash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,215,120,.35),rgba(255,180,60,.12) 60%,rgba(255,160,40,0));
+.goldwash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,215,120,.28),rgba(255,180,60,.1) 60%,rgba(255,160,40,0));
   opacity:0;transition:opacity 2.5s}
 .goldwash.on{opacity:1}
-.hud{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:1.2vh 2vw;z-index:5;pointer-events:none}
-.hud.top{top:0}
+.hud{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:1.4vh 2vw;z-index:5;pointer-events:none}
+.hud.top{top:0;justify-content:flex-end}
 .hud.bottom{bottom:0;padding-bottom:1.8vh}
-.hud .title{color:#ffe08a;font-weight:bold;font-size:clamp(18px,2.4vw,30px);letter-spacing:.08em;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.hud .progress{color:#ffe08a;font-weight:bold;font-size:clamp(20px,2.6vw,32px);white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.tally{color:var(--ink)}
 .slots{display:flex;gap:1vw;flex:1;justify-content:center}
-.slot{width:min(7vw,9.5vh);height:min(7vw,9.5vh);border-radius:50%;background:rgba(40,32,60,.8);border:2px solid rgba(255,224,138,.35);
+.slot{width:min(6.6vw,9vh);height:min(6.6vw,9vh);border-radius:3px;background:rgba(29,25,34,.75);border:2px dashed #8f846f;
   display:flex;align-items:center;justify-content:center;transition:all .4s}
-.slot .ico{width:70%;height:70%;opacity:.35;filter:grayscale(1)}
-.slot.lit{background:rgba(255,236,180,.95);border-color:#ffe08a;box-shadow:0 0 18px rgba(255,210,110,.8)}
-.slot.lit .ico{opacity:1;filter:none}
-.tools{display:flex;gap:1vw;pointer-events:auto}
-.tool{font-family:inherit;font-size:clamp(16px,1.9vw,24px);font-weight:bold;padding:.45em 1em;border-radius:999px;border:2px solid #ffe08a;
-  background:rgba(30,24,48,.85);color:#ffe08a;cursor:pointer;white-space:nowrap}
-.tool.on{background:#f2c94c;color:#3a2408}
-.guide{position:absolute;left:50%;top:10vh;transform:translateX(-50%);z-index:6;background:rgba(30,24,48,.9);color:#ffe8b0;
-  border:2px solid #ffe08a;border-radius:999px;padding:.4em 1.4em;font-size:clamp(18px,2.3vw,30px);font-weight:bold;
-  white-space:nowrap;pointer-events:none;transition:opacity .5s}
-.guide.hide{opacity:0}
+.slot:nth-child(odd){transform:rotate(-2deg)} .slot:nth-child(even){transform:rotate(1.5deg)}
+.slot .ico{width:74%;height:74%;opacity:.4}
+.slot.lit{background:var(--paper-hi);border:2px solid var(--ink)}
+.slot.lit .ico{opacity:1}
+.guide{top:10vh;bottom:auto}
 
-/* 燈（360° 熱點） */
+/* 燈 */
 .lamp{width:70px;height:70px;cursor:pointer;transition:opacity .15s}
 .lamp .ico{width:100%;height:100%;position:relative;z-index:1}
 .lamp.off{opacity:0}
 .lamp.off.seen{opacity:1}
 .lamp.blink{opacity:1!important;animation:blink .5s 3}
 @keyframes blink{50%{opacity:.15}}
-.lamp .halo{position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,215,120,.55) 0,rgba(255,180,70,.22) 35%,rgba(255,160,40,0) 70%);opacity:0;transition:opacity 1s}
-.lamp.on .halo{opacity:1;animation:halo 2.6s ease-in-out infinite}
-@keyframes halo{50%{transform:scale(1.12)}}
-.lamp.on .ico{filter:drop-shadow(0 0 12px rgba(255,200,90,1))}
+.lamp .halo{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,210,120,.5) 0,rgba(255,180,70,.2) 35%,rgba(255,160,40,0) 70%);opacity:0;transition:opacity 1s}
+.lamp.on .halo{opacity:1;animation:halo 2.8s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.1)}}
 .lamp.pop .ico{animation:lpop .6s}
 @keyframes lpop{40%{transform:scale(1.6)}}
-.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff3b0;box-shadow:0 0 8px #ffd24a;pointer-events:none;z-index:2;animation:spark .9s ease-out forwards}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe9a8;pointer-events:none;z-index:2;animation:spark .9s ease-out forwards}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .staff .lamp{opacity:1!important;outline:3px dashed #00a0ff;outline-offset:4px}
-
-/* 全部點亮 */
-.allLit{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;text-align:center;display:none}
-.allLit.show{display:block;animation:rise 1.2s ease-out}
-@keyframes rise{from{opacity:0;transform:translate(-50%,-30%)}}
-.allLit .t1{white-space:nowrap;font-size:clamp(34px,5.6vw,70px);font-weight:bold;color:#fff6d0;letter-spacing:.12em;text-shadow:0 0 20px #ffb020,0 0 40px #ff9000,0 3px 6px rgba(0,0,0,.6)}
-.allLit .t2{white-space:nowrap;font-size:clamp(20px,2.6vw,34px);font-weight:bold;color:#fff;margin-top:1.5vh;text-shadow:0 2px 6px rgba(0,0,0,.7)}
-
-/* 工作人員模式 */
-.crosshair{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;z-index:6;pointer-events:none;display:none}
-.crosshair::before,.crosshair::after{content:"";position:absolute;background:#00a0ff}
-.crosshair::before{left:19px;top:0;width:2px;height:40px}.crosshair::after{top:19px;left:0;height:2px;width:40px}
-.staffbox{position:absolute;left:2vw;bottom:14vh;z-index:8;background:rgba(0,40,80,.85);color:#fff;padding:10px 14px;border-radius:10px;font:15px/1.6 monospace;display:none;pointer-events:none;white-space:pre-line}
-.staff .crosshair,.staff .staffbox{display:block}
 .staff .dark{opacity:.35}
 
-/* 結束畫面 */
-.endlamps{display:flex;gap:1.4vw;margin:3vh 0 1vh;flex-wrap:wrap;justify-content:center}
-.endlamps .ico{width:min(6.5vw,9vh);height:min(6.5vw,9vh);filter:drop-shadow(0 0 10px rgba(255,200,90,.9))}
-.endtime{margin-top:1.5vh;font-size:clamp(20px,2.4vw,30px);font-weight:bold;color:#ffe08a}
-.stamp{font-size:clamp(26px,3.6vw,46px);color:#ff9a7a;font-weight:bold;letter-spacing:.1em;margin-top:2vh;text-wrap:balance}
-.countdown{margin-top:2vh;color:#a99c80;font-size:18px}
-.toast{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 22px;border-radius:10px;
-  font-size:20px;display:none;z-index:20;white-space:pre-line;text-align:center;line-height:1.6}
-.pnlm-load-box,.pnlm-about-msg{display:none!important}
+/* 全部點亮：一張紙條 */
+.allLit{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-1.2deg);z-index:7;pointer-events:none;text-align:center;display:none;
+  background:var(--paper-hi);color:var(--ink);border:2px solid var(--ink);border-radius:3px 6px 4px 5px;padding:2.4vh 4vw;box-shadow:5px 5px 0 rgba(0,0,0,.7)}
+.allLit.show{display:block;animation:rise .9s ease-out}
+@keyframes rise{from{opacity:0;transform:translate(-50%,-30%) rotate(-4deg)}}
+.allLit .t1{white-space:nowrap;font-size:clamp(34px,5.2vw,64px);font-weight:700;letter-spacing:.12em}
+.allLit .t2{white-space:nowrap;font-size:clamp(19px,2.4vw,30px);color:var(--ink2);margin-top:1vh}
+
+.endlamps{display:flex;gap:1.4vw;margin:2.6vh 0 .6vh;flex-wrap:wrap;justify-content:center}
+.endlamps .ico{width:min(6vw,8.4vh);height:min(6vw,8.4vh)}
 
 @media (max-width: 640px){
-  h1{font-size:8.4vw}.sub{font-size:4.6vw}.btn{font-size:6.4vw}
+  .screen{padding:3vh 5vw}
+  h1{font-size:10.4vw}.sub{font-size:4.6vw}.btn{font-size:6.6vw}
   .startlamps .ico{width:12vw;height:12vw}
-  .hud.top .title{display:none}.hud.top{justify-content:flex-end}.hud .progress{font-size:5.4vw}
+  .tally{font-size:5vw}
   .hud.bottom{flex-wrap:wrap;row-gap:1.2vh;padding:1.2vh 3vw 2vh}
-  .slots{order:-1;flex-basis:100%;gap:1.6vw}.slot{width:9.6vw;height:9.6vw}
-  .tool{font-size:4.4vw}
-  .guide{white-space:normal;width:90vw;text-align:center;border-radius:18px;font-size:4.4vw}
-  .allLit .t1{font-size:9vw}.allLit .t2{font-size:4.8vw}
-  .endtime{font-size:4.8vw}.endlamps{gap:3vw;max-width:80vw}.endlamps .ico{width:12vw;height:12vw}
-  .stamp{font-size:6.4vw}.btn.small{font-size:5vw}
+  .slots{order:-1;flex-basis:100%;gap:1.6vw}.slot{width:9.4vw;height:9.4vw}
+  .tool{font-size:4.6vw}
+  .guide{white-space:normal;width:88vw;text-align:center;font-size:4.6vw;top:9vh}
+  .allLit{padding:2.2vh 6vw}.allLit .t1{font-size:8.4vw}.allLit .t2{font-size:4.4vw}
+  .bigseal{width:28vw;height:28vw;font-size:10.6vw}
+  .endtime{font-size:5vw}.endlamps{gap:3vw;max-width:80vw}.endlamps .ico{width:12vw;height:12vw}
+  .gostamp{font-size:6.4vw}.btn.small{font-size:5.4vw}
 }
 @media (max-height: 500px) and (min-width: 641px){
-  h1{font-size:8.5vh}.sub{font-size:4.6vh;margin-top:1vh;line-height:1.6}
-  .startlamps{margin-top:2vh}.startlamps .ico{width:12vh;height:12vh}.btn{font-size:6.4vh;margin-top:3vh}
-  .endtime{font-size:5vh}.endlamps{margin:2vh 0 .5vh}.endlamps .ico{width:10vh;height:10vh}
-  .stamp{font-size:6.6vh;margin-top:1.5vh}.btn.small{font-size:5vh;margin-top:1.5vh}.countdown{font-size:3.6vh;margin-top:1vh}
+  .screen{padding:2vh 4vw}
+  .kicker{font-size:4vh}h1{font-size:10vh}.sub{font-size:4.6vh;margin-top:1vh;line-height:1.6}
+  .startlamps{margin-top:2vh}.startlamps .ico{width:12vh;height:12vh}.btn{font-size:6.6vh;margin-top:3vh}
+  .bigseal{width:22vh;height:22vh;font-size:8.4vh}
+  .endtime{font-size:5vh}.endlamps{margin:1.6vh 0 .4vh}.endlamps .ico{width:9vh;height:9vh}
+  .gostamp{font-size:6vh;margin-top:1.4vh}.btn.small{font-size:5.4vh;margin-top:1.6vh}.countdown{font-size:3.6vh;margin-top:1vh}
 }
 </style>
 </head>
@@ -126,10 +163,11 @@ h1,.sub{text-wrap:balance}
 
 <!-- 開始畫面 -->
 <section class="screen active" id="start">
-  <h1 id="startTitle"></h1>
-  <p class="sub">天黑了，大殿裡的燈還沒點亮……<br>拿起平板當手電筒，轉身找出 <span id="lampN"></span> 盞燈，<br>一起把大殿點亮吧！</p>
+  <div class="kicker">新 春 闖 關</div>
+  <h1><span id="startTitle"></span><span class="seal"><span>普</span><span>平</span></span></h1>
+  <p class="sub">天黑了，大殿的燈都還沒點。<br>拿平板當手電筒，把 <span id="lampN"></span> 盞燈找出來點亮吧！</p>
   <div class="startlamps" id="startlamps"></div>
-  <button class="btn" id="playBtn">🔦 開始點燈</button>
+  <button class="btn" id="playBtn">開始點燈</button>
 </section>
 
 <!-- 遊戲 -->
@@ -137,30 +175,29 @@ h1,.sub{text-wrap:balance}
   <div id="pano"></div>
   <div class="goldwash" id="goldwash"></div>
   <div class="hud top">
-    <div class="title" id="gameTitle"></div>
-    <div class="progress" id="progress"></div>
+    <div class="tally"><span>點亮 <b id="progress">0</b> / <span id="progTotal"></span></span></div>
   </div>
   <div class="guide hide" id="guide"></div>
   <div class="allLit" id="allLit">
-    <div class="t1">✨ 大殿點亮了 ✨</div>
-    <div class="t2">願光明照亮每一個人，新年吉祥！</div>
+    <div class="t1">大殿亮起來了</div>
+    <div class="t2">謝謝你們，新年快樂！</div>
   </div>
   <div class="crosshair"></div>
   <div class="staffbox" id="staffbox"></div>
   <div class="hud bottom">
-    <div class="tools"><button class="tool" id="hintBtn">💡 提示</button></div>
+    <div class="tools"><button class="tool" id="hintBtn">提示</button></div>
     <div class="slots" id="slots"></div>
-    <div class="tools"><button class="tool" id="gyroBtn">📱 轉動看</button></div>
+    <div class="tools"><button class="tool" id="gyroBtn">轉動平板</button></div>
   </div>
 </section>
 
 <!-- 結束 -->
 <section class="screen" id="end">
-  <h1>闖關成功！</h1>
-  <p class="sub">你們點亮了大殿所有的燈，<br>願這份光明，陪伴大家平安過新年！</p>
+  <div class="bigseal"><span>過</span><span>關</span></div>
+  <p class="sub"><span id="endN"></span> 盞燈都點亮了，大殿好漂亮。<br>祝大家新的一年平平安安！</p>
   <div class="endtime" id="endtime"></div>
   <div class="endlamps" id="endlamps"></div>
-  <div class="stamp">📮 請為自己蓋上<wbr>通關印章！</div>
+  <div class="gostamp">記得去旁邊蓋通關章喔</div>
   <button class="btn small" id="againBtn">再玩一次</button>
   <div class="countdown" id="countdown"></div>
 </section>
@@ -191,7 +228,7 @@ const ART = {
 const ico = (art, on) => `<svg class="ico" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${ART[art](on)}</svg>`;
 
 /* ======== 可修改的設定 ======== */
-const TITLE    = "新春闖關【黑夜點燈】";
+const TITLE    = "黑夜點燈";
 const PANORAMA = "../treasure/images/pano.jpg";   // 360° 環景照片（2:1 比例），可和精舍尋寶共用
 // 燈的位置：pitch = 上下角度（正數往上），yaw = 左右角度（-180 ~ 180）
 // 換成實景照片後，按 E 進入工作人員模式（畫面會變亮），點畫面就能取得座標
@@ -241,7 +278,7 @@ const STATS_KEY = "lamp_stats", today = () => new Date().toLocaleDateString("sv"
 function loadStats(){ try { return JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch(e) { return {}; } }
 function countStat(f){ try { const s = loadStats(), d = today(); s[d] = s[d] || {start:0, done:0}; s[d][f]++; localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch(e) {} }
 function showStats(){ const s = loadStats(), days = Object.keys(s).sort().reverse();
-  toast(days.length ? "📊 點燈紀錄（開始 / 通關）\n" + days.slice(0, 7).map(d => `${d}　${s[d].start} / ${s[d].done}`).join("\n") : "目前還沒有紀錄", 7000); }
+  toast(days.length ? "點燈紀錄（開始 / 通關）\n" + days.slice(0, 7).map(d => `${d}　${s[d].start} / ${s[d].done}`).join("\n") : "目前還沒有紀錄", 7000); }
 
 /* ---- 360° 環景 ---- */
 function buildViewer(){
@@ -286,7 +323,7 @@ $("#pano").addEventListener("pointerup", e => {
   const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), quick = Date.now() - downAt.t < 600;
   downAt = null;
   if (moved > 14 || !quick) return;
-  if (staff) { const [p, y] = viewer.mouseEventToCoords(e), txt = `pitch:${p.toFixed(0)}, yaw:${y.toFixed(0)}`; toast("📍 " + txt); try { navigator.clipboard.writeText(txt); } catch(_) {} return; }
+  if (staff) { const [p, y] = viewer.mouseEventToCoords(e), txt = `pitch:${p.toFixed(0)}, yaw:${y.toFixed(0)}`; toast(txt); try { navigator.clipboard.writeText(txt); } catch(_) {} return; }
   let best = -1, bestD = 1e9;
   document.querySelectorAll(".lamp.off.seen").forEach(el => {
     const b = el.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY);
@@ -307,11 +344,11 @@ function light(i){
     el.appendChild(s); setTimeout(() => s.remove(), 950);
   }
   const slot = $("#slots").children[lit.size - 1]; slot.innerHTML = ico(l.art, true); slot.classList.add("lit");
-  $("#progress").textContent = `🪔 ${lit.size} / ${LAMPS.length}`;
+  $("#progress").textContent = lit.size;
   updateDark();
   if (lit.size === LAMPS.length) return allLit();
   const left = LAMPS.length - lit.size;
-  guide(left <= 2 ? `只剩 ${left} 盞燈了！` : `點亮第 ${lit.size} 盞燈！`, 2500);
+  guide(left <= 2 ? `剩 ${left} 盞，快好了！` : `點亮第 ${lit.size} 盞了`, 2500);
 }
 
 function allLit(){
@@ -334,9 +371,9 @@ $("#hintBtn").onclick = () => {
   if (best < 0) return;
   const l = LAMPS[best], dy = ((l.yaw - y + 540) % 360) - 180, dp = l.pitch - p;
   let msg;
-  if (Math.abs(dy) > 25) msg = dy > 0 ? "👉 往右邊照照看！" : "👈 往左邊照照看！";
-  else if (Math.abs(dp) > 18) msg = dp > 0 ? "👆 往上面照照看！" : "👇 往下面照照看！";
-  else msg = "✨ 就在附近，看到閃一下的燈嗎？";
+  if (Math.abs(dy) > 25) msg = dy > 0 ? "往右邊照照看" : "往左邊照照看";
+  else if (Math.abs(dp) > 18) msg = dp > 0 ? "往上面照照看" : "往下面照照看";
+  else msg = "就在附近，有沒有看到一盞在閃？";
   guide(msg, 4000);
   const el = lampDiv(best); if (el) { el.classList.remove("blink"); void el.offsetWidth; el.classList.add("blink"); setTimeout(() => el.classList.remove("blink"), 1600); }
 };
@@ -344,28 +381,28 @@ $("#hintBtn").onclick = () => {
 /* ---- 轉動平板 ---- */
 function setGyro(on){ gyro = on; $("#gyroBtn").classList.toggle("on", on); try { if (on) viewer.startOrientation(); else viewer.stopOrientation(); } catch(e) {} }
 $("#gyroBtn").onclick = () => {
-  if (!viewer || !viewer.isOrientationSupported || !viewer.isOrientationSupported()) { toast("這台裝置不支援轉動，請用手指滑動畫面"); return; }
+  if (!viewer || !viewer.isOrientationSupported || !viewer.isOrientationSupported()) { toast("這台不能轉動，用手指滑畫面就好"); return; }
   setGyro(!gyro);
 };
 
 /* ---- 流程 ---- */
 function newGame(){
   lit = new Set();
-  $("#progress").textContent = `🪔 0 / ${LAMPS.length}`;
+  $("#progress").textContent = 0; $("#progTotal").textContent = LAMPS.length;
   $("#slots").innerHTML = LAMPS.map(l => `<div class="slot">${ico(l.art, false)}</div>`).join("");
   $("#goldwash").classList.remove("on"); $("#allLit").classList.remove("show");
   dark = null; buildViewer();
   gameStart = Date.now(); countStat("start");
   show("game");
   cancelAnimationFrame(raf); loop();
-  guide("照照看，看到燈就點一下！", 5000);
+  guide("照照看，看到燈就點一下", 5000);
   viewer.on("load", () => { if ("ontouchstart" in window && viewer.isOrientationSupported && viewer.isOrientationSupported()) setGyro(true); });
   resetIdle();
 }
 function finish(){
   cancelAnimationFrame(raf); countStat("done");
   const sec = Math.round((Date.now() - gameStart) / 1000);
-  $("#endtime").textContent = `⏱ 用了 ${Math.floor(sec / 60) ? Math.floor(sec / 60) + " 分 " : ""}${sec % 60} 秒點亮大殿`;
+  $("#endtime").innerHTML = `這次花了 ${Math.floor(sec / 60) ? `<b>${Math.floor(sec / 60)}</b> 分 ` : ""}<b>${sec % 60}</b> 秒`; $("#endN").textContent = LAMPS.length;
   $("#endlamps").innerHTML = LAMPS.map(l => ico(l.art, true)).join("");
   show("end");
   let left = END_SECONDS; $("#countdown").textContent = `${left} 秒後回到開始畫面`;
@@ -380,7 +417,7 @@ function goStart(){
 }
 function resetIdle(){ clearTimeout(idleTimer); if ($("#game").classList.contains("active")) idleTimer = setTimeout(goStart, IDLE_SECONDS * 1000); }
 
-$("#startTitle").textContent = TITLE; $("#gameTitle").textContent = "🪔 " + TITLE; $("#lampN").textContent = LAMPS.length;
+$("#startTitle").textContent = TITLE; $("#lampN").textContent = LAMPS.length;
 $("#startlamps").innerHTML = ["lantern", "lotus", "lantern", "lotus", "lantern"].map(a => ico(a, true)).join("");
 $("#playBtn").onclick = () => {
   try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); } catch(e) {}
