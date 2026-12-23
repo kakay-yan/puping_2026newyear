@@ -124,6 +124,8 @@
     $("#ppCoord").style.display = opts.coordMode ? "" : "none";
     $("#ppCoord").textContent = coordOn ? "關閉標座標" : "標座標";
     $("#ppReset").style.display = opts.stage === "menu" ? "none" : "";
+    const local = location.protocol === "file:";    // 單機版：沒有首頁和網站更新
+    $("#ppMenu").style.display = local ? "none" : ""; $("#ppUpdate").style.display = local ? "none" : "";
     const s = load("pp_stats", {}), days = Object.keys(s).sort().reverse().slice(0, 5);
     let html = days.length ? `<table><tr><th>日期</th><th>關卡</th><th>開始</th><th>過關</th><th>金福袋</th></tr>` : `<p class="pp-note">這台平板還沒有紀錄。</p>`;
     days.forEach(d => Object.keys(s[d]).forEach(k => {
