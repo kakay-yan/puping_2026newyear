@@ -52,6 +52,12 @@ a.stage:active{box-shadow:2px 2px 0 var(--ink);translate:3px 3px}
 .install{margin-top:2vh;font-size:clamp(16px,1.7vw,20px);color:#8a7a66;border-top:1px dashed #cdbb98;padding-top:1.4vh;line-height:1.6}
 .foot{margin-top:6vh;font-size:clamp(18px,1.9vw,22px);color:#8a7a66}
 @media (max-width: 640px){ .stages{gap:5vh} }
+
+/* ===== 樣子 B ===== */
+a.stage{border:none;box-shadow:0 8px 24px rgba(40,30,20,.08);transform:none!important;border-radius:10px}
+a.stage:active{translate:0 0;box-shadow:none;opacity:.85}
+.stage .no{transform:none;border-radius:4px}
+.seal{transform:none}
 </style>
 </head>
 <body>
@@ -59,7 +65,7 @@ a.stage:active{box-shadow:2px 2px 0 var(--ink);translate:3px 3px}
   <h1>新春闖關<span class="seal one">羊</span></h1>
   <p>全家一起來，拿平板在大殿裡找一找、照一照。</p>
   <div class="stages">
-    <a class="stage" href="sound/"><span class="no">聽聲</span><div class="n">尋聲救苦</div><div class="d">聽聲音，找出發心的人</div></a>
+    <a class="stage" href="sound/"><span class="no">聽聲</span><div class="n">尋聲救苦</div><div class="d">聽聲音找人</div></a>
     <a class="stage" href="treasure/"><span class="no">尋寶</span><div class="n">精舍尋寶</div><div class="d">猜燈謎、抓小羊</div></a>
     <a class="stage" href="lamp/"><span class="no">點燈</span><div class="n">黑夜點燈</div><div class="d">拿平板當手電筒</div></a>
   </div>

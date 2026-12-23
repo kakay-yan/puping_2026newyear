@@ -62,21 +62,21 @@
   .pp-corner{position:fixed;left:0;top:0;width:90px;height:90px;z-index:9998;-webkit-tap-highlight-color:transparent}
   .pp-panel{position:fixed;inset:0;z-index:9999;background:rgba(20,16,12,.55);display:none;align-items:center;justify-content:center;font-family:inherit}
   .pp-panel.show{display:flex}
-  .pp-box{background:#fbf6ea;color:#2b241e;border:2px solid #2b241e;border-radius:4px 7px 5px 6px;box-shadow:6px 6px 0 #2b241e;
+  .pp-box{background:#fbf6ea;color:#2b241e;border:none;border-radius:10px;box-shadow:0 20px 50px rgba(20,16,12,.3);
     width:min(92vw,560px);max-height:90vh;overflow:auto;padding:22px 24px;text-align:left;font-size:20px;line-height:1.6}
   .pp-box h3{font-size:26px;margin-bottom:8px}
   .pp-box table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:19px}
   .pp-box td,.pp-box th{border-bottom:1px solid #cdbb98;padding:4px 6px;text-align:left}
   .pp-box th{color:#5b4b3c;font-weight:400}
   .pp-box .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-  .pp-box button{font-family:inherit;font-size:19px;font-weight:700;padding:.35em .9em;border:2px solid #2b241e;border-radius:3px 6px 4px 5px;background:#fbf6ea;color:#2b241e;cursor:pointer;box-shadow:3px 3px 0 #2b241e}
+  .pp-box button{font-family:inherit;font-size:19px;font-weight:700;padding:.4em 1em;border:none;border-radius:6px;background:rgba(43,36,30,.08);color:#2b241e;cursor:pointer}
   .pp-box button.red{background:#b5372b;color:#fbf1e0}
-  .pp-box input{font-family:inherit;font-size:19px;padding:4px 8px;border:2px solid #2b241e;border-radius:3px;width:9em;background:#fff}
+  .pp-box input{font-family:inherit;font-size:19px;padding:4px 8px;border:1.5px solid #cdbb98;border-radius:6px;width:9em;background:#fff}
   .pp-note{color:#5b4b3c;font-size:16px;margin-top:6px}
   .pp-hand{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);z-index:50;pointer-events:none;text-align:center;transition:opacity .4s}
   .pp-hand.hide{opacity:0}
   .pp-hand svg{width:110px;height:110px;animation:pp-swipe 1.6s ease-in-out infinite}
-  .pp-hand div{margin-top:6px;background:#fbf6ea;color:#2b241e;border:2px solid #2b241e;border-radius:3px 6px 4px 5px;padding:.2em .9em;font-size:22px;font-weight:700;white-space:nowrap;box-shadow:3px 3px 0 rgba(43,36,30,.85)}
+  .pp-hand div{margin-top:6px;background:rgba(251,246,234,.96);color:#2b241e;border:none;border-radius:8px;padding:.25em .9em;font-size:22px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(40,30,20,.18)}
   @keyframes pp-swipe{0%,100%{transform:translateX(-60px) rotate(-8deg)}50%{transform:translateX(60px) rotate(8deg)}}`;
   function build(){
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);

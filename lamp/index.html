@@ -178,6 +178,24 @@ h1{color:#f3e6c8}
   .endtime{font-size:5.6vh}.endlamps{margin:1.6vh 0 .4vh}.endlamps .ico{width:9vh;height:9vh}
   .gostamp{font-size:6vh;margin-top:1.4vh}.btn.small{font-size:5.4vh;margin-top:1.6vh}.countdown{font-size:4vh;margin-top:1vh}
 }
+
+/* ===== 樣子 B：拿掉黑框、硬陰影和歪斜 ===== */
+.btn{box-shadow:none;transform:none;border-radius:6px}
+.btn:active{transform:none;opacity:.85}
+.tool{border:none;box-shadow:none;background:rgba(251,246,234,.94);border-radius:6px}
+.tool:active{transform:none;box-shadow:none;opacity:.8}
+.tool.on{background:var(--ink);color:var(--paper-hi)}
+.tally{border:none;box-shadow:none;transform:none;background:rgba(251,246,234,.92);border-radius:6px}
+.seal{transform:none}
+.guide{border:none;box-shadow:0 6px 18px rgba(40,30,20,.14);transform:translateX(-50%);border-radius:8px;background:rgba(251,246,234,.96)}
+
+.slot{border:none;background:rgba(251,246,234,.12);border-radius:6px;transform:none!important}
+.slot.lit{border:none;background:var(--paper-hi)}
+.allLit{border:none;box-shadow:0 20px 50px rgba(0,0,0,.45);transform:translate(-50%,-50%);border-radius:10px}
+.allLit.show{animation:rise2 .9s ease-out}
+@keyframes rise2{from{opacity:0;transform:translate(-50%,-30%)}}
+.startlamps .ico{transform:none!important}
+.tool{background:rgba(251,246,234,.94)}
 </style>
 </head>
 <body>
