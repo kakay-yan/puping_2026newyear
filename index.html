@@ -12,7 +12,17 @@
 } catch(e) {} })();
 </script>
 
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3ead7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="新春闖關">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <title>普平精舍・新春闖關</title>
+<script src="shared/config.js"></script>
+<script src="shared/common.js"></script>
 <link rel="stylesheet" href="fonts/lxgwwenkaitc-regular.css">
 <link rel="stylesheet" href="fonts/lxgwwenkaitc-bold.css">
 <style>
@@ -31,14 +41,15 @@ h1{font-size:clamp(42px,7vw,84px);font-weight:700;letter-spacing:.14em;margin-to
 .seal span{font-size:.46em}
 .seal.one{font-size:.36em;width:1.5em;height:1.5em;font-weight:700}
 p{font-size:clamp(22px,2.8vw,32px);color:var(--ink2);margin-top:1.4vh;line-height:1.7}
-.stages{display:flex;gap:4vw;flex-wrap:wrap;justify-content:center;margin-top:5vh}
-a.stage{position:relative;display:block;width:min(72vw,300px);padding:3.4vh 2vw 3vh;text-decoration:none;color:inherit;
+.stages{display:flex;gap:4vh 3.4vw;flex-wrap:wrap;justify-content:center;margin-top:5vh}
+a.stage{position:relative;display:block;width:min(72vw,280px);padding:3.4vh 2vw 3vh;text-decoration:none;color:inherit;
   background:var(--paper-hi);border:2px solid var(--ink);border-radius:3px 6px 4px 5px;box-shadow:5px 5px 0 var(--ink)}
-a.stage:nth-child(1){transform:rotate(-1.5deg)} a.stage:nth-child(2){transform:rotate(1.2deg)}
+a.stage:nth-child(1){transform:rotate(-1.5deg)} a.stage:nth-child(2){transform:rotate(1.2deg)} a.stage:nth-child(3){transform:rotate(-.6deg)}
 a.stage:active{box-shadow:2px 2px 0 var(--ink);translate:3px 3px}
 .stage .no{position:absolute;top:-16px;left:18px;background:var(--red);color:#f8ecd8;font-weight:700;font-size:clamp(15px,1.7vw,20px);padding:.1em .6em;border-radius:2px;transform:rotate(-5deg)}
 .stage .n{font-size:clamp(30px,3.8vw,44px);font-weight:700;letter-spacing:.12em}
 .stage .d{font-size:clamp(20px,2.3vw,26px);color:var(--ink2);margin-top:.8vh}
+.install{margin-top:2vh;font-size:clamp(16px,1.7vw,20px);color:#8a7a66;border-top:1px dashed #cdbb98;padding-top:1.4vh;line-height:1.6}
 .foot{margin-top:6vh;font-size:clamp(18px,1.9vw,22px);color:#8a7a66}
 @media (max-width: 640px){ .stages{gap:5vh} }
 </style>
@@ -48,9 +59,16 @@ a.stage:active{box-shadow:2px 2px 0 var(--ink);translate:3px 3px}
   <h1>新春闖關<span class="seal one">羊</span></h1>
   <p>全家一起來，拿平板在大殿裡找一找、照一照。</p>
   <div class="stages">
+    <a class="stage" href="sound/"><span class="no">聽聲</span><div class="n">尋聲救苦</div><div class="d">聽聲音，找出發心的人</div></a>
     <a class="stage" href="treasure/"><span class="no">尋寶</span><div class="n">精舍尋寶</div><div class="d">猜燈謎、抓小羊</div></a>
     <a class="stage" href="lamp/"><span class="no">點燈</span><div class="n">黑夜點燈</div><div class="d">拿平板當手電筒</div></a>
   </div>
   <div class="foot">玩完記得去蓋通關章喔</div>
+  <div class="install" id="install">平板小撇步：用 Safari 打開，按「分享 → 加入主畫面」，<br>之後從主畫面點開就是全螢幕，網路斷了也能玩。</div>
+<script>
+  // 已經從主畫面打開（全螢幕）就不用再提示
+  if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone) document.getElementById("install").style.display = "none";
+  PP.init({ stage: "menu" });
+</script>
 </body>
 </html>

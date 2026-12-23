@@ -12,7 +12,17 @@
 } catch(e) {} })();
 </script>
 
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#f3ead7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="新春闖關">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/icon-192.png">
 <title>新春闖關・黑夜點燈</title>
+<script src="../shared/config.js"></script>
+<script src="../shared/common.js"></script>
 <link rel="stylesheet" href="../fonts/lxgwwenkaitc-regular.css">
 <link rel="stylesheet" href="../fonts/lxgwwenkaitc-bold.css">
 <link rel="stylesheet" href="../treasure/lib/pannellum.css">
@@ -286,13 +296,6 @@ function fanfare(){
   } catch(e) {}
 }
 
-/* ---- 隱藏統計（Ctrl + Shift + S 查看） ---- */
-const STATS_KEY = "lamp_stats", today = () => new Date().toLocaleDateString("sv");
-function loadStats(){ try { return JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch(e) { return {}; } }
-function countStat(f){ try { const s = loadStats(), d = today(); s[d] = s[d] || {start:0, done:0}; s[d][f]++; localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch(e) {} }
-function showStats(){ const s = loadStats(), days = Object.keys(s).sort().reverse();
-  toast(days.length ? "點燈紀錄（開始 / 通關）\n" + days.slice(0, 7).map(d => `${d}　${s[d].start} / ${s[d].done}`).join("\n") : "目前還沒有紀錄", 7000); }
-
 /* ---- 360° 環景 ---- */
 function buildViewer(){
   if (viewer) { viewer.destroy(); viewer = null; }
@@ -413,16 +416,16 @@ function newGame(){
   $("#slots").innerHTML = LAMPS.map(l => `<div class="slot">${ico(l.art, false)}</div>`).join("");
   $("#goldwash").classList.remove("on"); $("#allLit").classList.remove("show");
   dark = null; buildViewer();
-  gameStart = Date.now(); countStat("start");
+  gameStart = Date.now(); PP.log("start");
   show("game");
   cancelAnimationFrame(raf); loop();
-  guide("照照看，看到燈就點一下", 5000);
+  guide("照照看，看到燈就點一下", 5000); PP.demo("手指這樣滑，或拿著平板轉身照");
   viewer.on("load", () => { if ("ontouchstart" in window && viewer.isOrientationSupported && viewer.isOrientationSupported()) setGyro(true); });
   resetIdle();
 }
 function finish(){
-  cancelAnimationFrame(raf); countStat("done");
-  const sec = Math.round((Date.now() - gameStart) / 1000);
+  cancelAnimationFrame(raf);
+  const sec = Math.round((Date.now() - gameStart) / 1000); PP.log("done", {seconds: sec});
   $("#endtime").innerHTML = `這次花了 ${Math.floor(sec / 60) ? `<b>${Math.floor(sec / 60)}</b> 分 ` : ""}<b>${sec % 60}</b> 秒`; $("#endN").textContent = LAMPS.length;
   $("#endlamps").innerHTML = LAMPS.map(l => ico(l.art, true)).join("");
   show("end");
@@ -450,19 +453,21 @@ document.addEventListener("pointerdown", resetIdle);
 document.addEventListener("contextmenu", e => e.preventDefault());
 addEventListener("resize", updateDark);
 
-/* ---- 工作人員模式（按 E）：畫面變亮、顯示所有燈與座標 ---- */
+/* ---- 標座標模式（工作人員面板或按 E）：畫面變亮、顯示所有燈與座標 ---- */
 function setStaff(on){
   staff = on; document.body.classList.toggle("staff", on);
   clearInterval(setStaff._t);
   if (on) setStaff._t = setInterval(() => { if (viewer) $("#staffbox").textContent =
-    `工作人員模式（再按 E 關閉）\n畫面中心 pitch:${viewer.getPitch().toFixed(0)}, yaw:${viewer.getYaw().toFixed(0)}\n點畫面任一處 → 顯示並複製座標`; }, 200);
+    `標座標模式（從工作人員面板關閉）\n畫面中心 pitch:${viewer.getPitch().toFixed(0)}, yaw:${viewer.getYaw().toFixed(0)}\n點畫面任一處 → 顯示並複製座標`; }, 200);
 }
 document.addEventListener("keydown", e => {
-  if (e.ctrlKey && e.shiftKey && (e.key === "s" || e.key === "S")) { e.preventDefault(); showStats(); return; }
   if (e.ctrlKey || e.metaKey) return;
   if (e.key === "r" || e.key === "R") goStart();
   if ((e.key === "e" || e.key === "E") && $("#game").classList.contains("active")) setStaff(!staff);
 });
+
+PP.init({ stage: "lamp", onReset: goStart,
+  coordMode: on => { if ($("#game").classList.contains("active")) setStaff(on); else if (on) toast("先開始遊戲，再打開標座標"); } });
 </script>
 </body>
 </html>
